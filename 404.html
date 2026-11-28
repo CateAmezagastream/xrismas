@@ -366,6 +366,9 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 .rc:nth-child(1) b{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.qrSign,.qrBubble,.rc b{animation:none!important}}
+/* Bufanda: va en el cuello, con el cuerpo, no con la cabeza */
+.accw.neck,.big .accw.neck{inset:0!important;left:0!important;width:100%!important;top:0!important;height:100%!important;transform:translateY(4%)!important;scale:1!important;animation:none!important;z-index:1}
+.accw.neck>img,.big .accw.neck>img{position:absolute;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important}
 </style>
 </head>
 <body>
@@ -556,7 +559,7 @@ function mini(a, extra){
     const t = `scale(${Math.max(Number(a.zoom) || 0, 1.7)})`;
     im.style.transform = t; c.appendChild(im); d.appendChild(c);
     L(a.calzado, "bot"); L(a.abajo, "bot"); const tp2 = L(a.arriba, "top"); if (tp2) tp2.style.filter = CLOTH[a.ropacolor] || "none";
-    if (a.acc) { const w = document.createElement("div"); w.className = "accw"; w.style.transform = t; d.appendChild(w); const ai = L(a.acc, "accl"); w.appendChild(ai); }
+    if (a.acc) { const w = document.createElement("div"); w.className = "accw" + (a.acc === "40_acc_bufanda" ? " neck" : ""); if (a.acc !== "40_acc_bufanda") w.style.transform = t; d.appendChild(w); const ai = L(a.acc, "accl"); w.appendChild(ai); }
     return d;
   }
   L(a.calzado, "bot"); L(a.abajo, "bot");
@@ -601,6 +604,7 @@ function applyLook(){
   Object.keys(C).forEach(k => {
     const it = C[k].items[sel[k]], img = $(LAYER[k]);
     if (it[0]) { img.src = `capas/${it[0]}.png`; img.hidden = false; } else img.hidden = true;
+    if (k === "acc") $("accw").classList.toggle("neck", it[0] === "40_acc_bufanda");
     const r = document.querySelector(`.slot[data-k="${k}"] b`); if (r) r.textContent = it[1];
   });
   $("fig").dataset.body = body;
@@ -1140,7 +1144,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-1940";
+const BUILD = "b20261128-1942";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
