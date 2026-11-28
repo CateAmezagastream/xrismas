@@ -474,7 +474,7 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
     <div class="lobby-qr">
       <div class="qrSign"><span class="qrTape"></span><div id="qr" aria-label="Código QR"></div><span class="qrTape r"></span></div>
       <p class="qrBubble">¡Escaneame,<br>no seas Grinch!</p>
-      <ol class="qrSteps"><li>📱 Escaneá</li><li>🔑 Clave <span class="key" id="keyShow"></span></li><li>🤳 Selfie y a vestirte</li></ol>
+      <ol class="qrSteps"><li>📱 Escaneá</li><li>🔑 Clave <span class="key" id="keyShow"></span></li><li>🤳 Creá tu avatar</li></ol>
     </div>
     <div>
       <h2>Sala de espera</h2>
@@ -1147,7 +1147,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-1936";
+const BUILD = "b20261128-1932b";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
