@@ -374,6 +374,8 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 #tsvg .guante{transform-box:fill-box;transform-origin:62% 8%;animation:saludo 7s ease-in-out infinite}
 @keyframes saludo{0%,62%,100%{transform:rotate(0)}66%{transform:rotate(-16deg)}70%{transform:rotate(9deg)}74%{transform:rotate(-14deg)}78%{transform:rotate(7deg)}83%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){#tsvg .guante{animation:none}}
+.ultima{position:absolute;left:50%;top:21%;transform:translateX(-50%);z-index:5;font:900 2.6vw Poppins,sans-serif;color:#fff;background:var(--frame);border:.3vw solid var(--ink);border-radius:999px;padding:.3vw 1.6vw;box-shadow:0 .4vw 0 var(--ink);animation:ult 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes ult{50%{transform:translateX(-50%) scale(1.08) rotate(-2deg)}}
 </style>
 </head>
 <body>
@@ -489,11 +491,11 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
       <p class="lobby-count" id="lobbyCount" aria-live="polite">Esperando jugadores…</p>
       <div class="rulecards">
         <div class="rc gold"><b>⭐⭐⭐</b><span>Juntá las 3 estrellas</span><small>6 · 14 · 21</small></div>
-        <div class="rc"><b>🏁</b><span>Llegá a la meta</span><small>con el número justo</small></div>
+        <div class="rc"><b>🏁</b><span>Llegá a la meta</span><small>si te pasás, igual llegás</small></div>
         <div class="rc"><b>🪜</b><span>Escalera</span><small>¡subís!</small></div>
         <div class="rc"><b>⤵️</b><span>Flecha</span><small>¡bajás! sorry</small></div>
         <div class="rc ice"><b>🧊</b><span>Hielo · 10</span><small>te congelás un turno</small></div>
-        <div class="rc grinch"><b>😈</b><span>Grinch · 25</span><small>te roba una estrella</small></div>
+        <div class="rc grinch"><b>😈</b><span>Grinch · 25</span><small>te roba una estrella y volvés a buscarla</small></div>
         <div class="rc"><b>🎁</b><span>Regalo</span><small>prueba sorpresa</small></div>
       </div>
       <div class="lobby-grid" id="lobbyGrid"></div>
@@ -521,6 +523,7 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
     <canvas class="snowcv" id="snow" aria-hidden="true"></canvas>
     <div id="tlayer"></div>
     <div class="banner" id="banner" hidden></div>
+    <div class="ultima" id="ultima" hidden>⏰ ¡Última ronda!</div>
     <div class="bigdie" id="bigdie" hidden><b class="q">?</b></div>
     <div class="ov" id="ov" hidden><div class="ov-card"><div id="ov-fig"></div><div><h3 id="ov-t"></h3><p id="ov-p"></p></div></div></div>
     <button class="back" id="toLobby" type="button">Volver a la sala</button>
@@ -870,7 +873,7 @@ function moveText(m){
   else if (m.kind === "test") t += PRUEBAS[(m.p || 0) % PRUEBAS.length];
   else if (m.kind === "pozo") t += "☃️ Muñeco de nieve: te quedás congelado y perdés el próximo turno.";
   else if (m.kind === "grinch") t += m.lost ? `💚 El Grinch te robó ${OBJ_ICON[m.lost]} ${OBJ_NAME[m.lost]}. ¡Tenés que volver a buscarla!` : "💚 El Grinch quiso robarte, pero no tenías estrellas.";
-  else if (m.kind === "faltan") t += "Llegaste a la meta pero te faltan estrellas: volvés a la casilla 18.";
+  else if (m.kind === "faltan") t += "Llegaste a la meta pero te faltan estrellas: volvés a buscar la que te falta.";
   else if (m.kind === "win") t += "¡Llegaste a la meta con las 3 estrellas y ganaste!";
   else t += `Avanzás a la casilla ${m.to}.`;
   return t;
@@ -1036,6 +1039,7 @@ function renderTrack(){
     keep.add(id);
   });
   Object.keys(TOK).forEach(id => { if (!keep.has(id)) { TOK[id].remove(); delete TOK[id]; } });
+  $("ultima").hidden = !(state.started && !state.winner && state.final_left != null);
   { const bn = $("banner"), tid = cid, tp = tid && byId(tid);
     if (state.started && !state.winner && tp) { bn.hidden = false; bn.innerHTML = ""; const sp = document.createElement("span"); sp.textContent = tp.nombre || ""; bn.appendChild(sp); requestAnimationFrame(() => { const k = Math.min(1, (bn.clientWidth - 6) / sp.scrollWidth); sp.style.transform = `scale(${k})`; }); } else bn.hidden = true; }
 }
@@ -1067,12 +1071,13 @@ async function playMove(m){
   if (m.kind === "up") await show("¡Escalera!", `${nm} sube de la ${m.mid} a la ${m.to}.`, 3000, 40);
   if (m.kind === "down") await show("¡Al calabozo!", `${nm} baja de la ${m.mid} a la ${m.to}.`, 3000);
   if (m.kind === "faltan") { const mo = objsOf(m.id); const falta = (3 - mo.length) + " ⭐";
-    await show("¡Te faltan estrellas!", `${nm} llegó a la meta sin ${falta}. Vuelve a la casilla 18.`, 4500); }
+    await show("¡Te faltan estrellas!", `${nm} llegó a la meta sin ${falta}. Vuelve a buscar la que le falta.`, 4500); }
   anim.cell = m.to; renderTrack(); await wait(250);
   if (m.kind === "test") await show("★ Prueba para " + nm, PRUEBAS[(m.p || 0) % PRUEBAS.length], 7000);
   if (m.kind === "pozo") await show("☃️ ¡Muñeco de nieve!", `${nm} se queda congelado y pierde el próximo turno.`, 4000);
   if (m.kind === "grinch") await show("💚 ¡El Grinch!", m.lost ? `Le robó ${OBJ_ICON[m.lost]} ${OBJ_NAME[m.lost]} a ${nm}. ¡A buscarla de nuevo!` : `Quiso robarle a ${nm}, pero no tenía estrellas.`, 4500);
   if (m.skipped && m.skipped.length) { const ns = m.skipped.map(id => (byId(id) || {}).nombre || "").join(", "); await show("☃️ Turno perdido", `${ns} sigue congelado y pierde este turno.`, 3000); }
+  if (m.timeup && m.winner) { const w = byId(m.winner), wn = w ? w.nombre : ""; confetti(180); card(w, `⏰ ¡Tiempo! Ganó ${wn}`, `Se terminó la última ronda. ${wn} tiene más estrellas (o va más adelante). ¡A jugar otra!`); await wait(9000); }
   if (m.kind === "win") { confetti(180); card(p, `¡${nm} ganó!`, "Juntó las 3 estrellas y llegó a la meta. ¡Campeón o campeona de la Xrismas Party!"); await wait(9000); }
   anim = null; dz.hidden = true; renderTrack();
 }
@@ -1150,7 +1155,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-1952b";
+const BUILD = "b20261128-2000";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
