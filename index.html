@@ -333,8 +333,8 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 #tsvg .bnSnow{animation:nieveTop 10s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#tsvg .bannerG,#tsvg .bnSnow{animation:none}}
 /* Santa: ciclo de 26 s: porro (0-38%), vino (52-80%); Zzz solo si se aburre */
-#tsvg .porro{opacity:0;animation:porro 26s ease-in-out infinite}
-@keyframes porro{0%,3%{opacity:0}6%,34%{opacity:1}38%,100%{opacity:0}}
+#tsvg .porro{opacity:0;animation:porro 22s ease-in-out infinite}
+@keyframes porro{0%,3%{opacity:0}8%,55%{opacity:1}62%,100%{opacity:0}}
 #tsvg .brasa{animation:brasa 1.8s ease-in-out infinite}
 @keyframes brasa{0%,100%{fill:#FF6A12;opacity:.85}50%{fill:#FFD23A;opacity:1}}
 #tsvg .humo{transform-box:fill-box;transform-origin:center;opacity:0;animation:humo 3.6s ease-out infinite}
@@ -995,14 +995,7 @@ function buildTrack(){
     el("ellipse", { cx: 169, cy: 690, rx: 6, ry: 13.5, transform: "rotate(12 169 690)", fill: "#9A9184", stroke: "#2B2420", "stroke-width": 3 }, j);
     el("ellipse", { class: "brasa", cx: 172, cy: 690, rx: 4, ry: 10, transform: "rotate(12 172 690)", fill: "#FF6A12" }, j);
     [0, 1, 2, 3].forEach(i => el("circle", { class: "humo", style: `animation-delay:${i * .9}s`, cx: 178, cy: 682, r: 14 + i * 3, fill: "#F4F4F4", stroke: "#B9B9B9", "stroke-width": 2.5 }, j));
-    const w = el("g", { class: "vino" }, sg);
-    const cp = el("clipPath", { id: "copaClip" }, w); el("path", { d: "M106 628 Q104 668 128 672 Q152 668 150 628Z" }, cp);
-    el("path", { d: "M106 628 Q104 668 128 672 Q152 668 150 628Z", fill: "rgba(255,255,255,.55)", stroke: "#2B2420", "stroke-width": 4, "stroke-linejoin": "round" }, w);
-    el("rect", { class: "vinoNivel", x: 100, y: 646, width: 56, height: 40, fill: "#8E1B2C", "clip-path": "url(#copaClip)" }, w);
-    el("path", { d: "M128 672 V704 M114 706 H142", stroke: "#2B2420", "stroke-width": 4, "stroke-linecap": "round" }, w);
-    el("path", { d: "M112 636 Q112 652 118 660", stroke: "#fff", "stroke-width": 3, fill: "none", "stroke-linecap": "round", opacity: .8 }, w);
-    const z = el("g", { class: "zzz" }, sg);
-    [[0, 44], [1, 58], [2, 72]].forEach(([i, fs]) => { const t = el("text", { x: 140 + i * 40, y: 615 - i * 46, "font-family": "Poppins, sans-serif", "font-weight": 900, "font-size": fs, fill: "#FFFFFF", stroke: "#2B2420", "stroke-width": 5, "paint-order": "stroke", style: `animation-delay:${i * .6}s` }, z); t.textContent = "Z"; }); }
+  }
   /* META: copia de la estrella que hace un zoom cada tanto */
   el("image", { class: "metaZ", href: "meta.webp", x: 1278, y: 41, width: 182, height: 177 });
   /* destellos sobre las 3 estrellas */
@@ -1147,7 +1140,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-1932b";
+const BUILD = "b20261128-1940";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1156,11 +1149,6 @@ const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7,
 function setDie(el, v){ el.innerHTML = ""; if (!PIPS[v]) { const q = document.createElement("b"); q.className = "q"; q.textContent = "?"; el.appendChild(q); return; }
   const f = document.createElement("span"); f.className = "face"; for (let i = 1; i <= 9; i++) { const p = document.createElement("i"); if (PIPS[v].includes(i)) p.className = v === 1 ? "on red" : "on"; f.appendChild(p); } el.appendChild(f); el.setAttribute("aria-label", "Dado: " + v); }
 
-/* Santa se aburre si nadie juega por 45 s */
-(function(){ let lastSeq = null, since = Date.now();
-  setInterval(() => { const sv = $("tsvg"); if (!sv) return; const q = (typeof state !== "undefined" && state) ? state.seq : null;
-    if (q !== lastSeq) { lastSeq = q; since = Date.now(); }
-    sv.classList.toggle("aburrido", Date.now() - since > 45000); }, 1000); })();
 </script>
 </body>
 </html>
