@@ -173,7 +173,7 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 .tkw .tkname{left:50%;top:100%;transform:translateX(-50%)}
 .tkname{position:absolute;transform:translate(-50%,6%);font-family:var(--pixel);font-weight:700;font-size:1.2vw;background:var(--panel);color:var(--ink);border:2px solid var(--frame);padding:0 .5vw;white-space:nowrap;z-index:2}
 .banner{position:absolute;left:83.2%;top:39.5%;width:15.2%;z-index:1;display:flex;align-items:center;gap:.5vw;font:800 1.15vw Poppins,Fredoka,sans-serif;color:#FFF6E6;text-shadow:0 .12vw 0 #2B1A10;transform:rotate(-1.5deg);pointer-events:none}
-.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.snowcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .banner .mini{width:3.6vw}
 .banner b{font-family:var(--pixel);font-size:2vw}
 .bigdie{position:absolute;right:2%;top:3%;width:8vw;height:8vw;display:grid;place-items:center;font-family:var(--pixel);font-size:5vw;font-weight:700;
@@ -212,6 +212,18 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 .big .accw{inset:auto;left:23%;width:54%;top:0;height:33.5%}
 .big .accw>img{position:absolute;inset:auto;left:-42.593%;width:185.185%;top:16.317%;height:298.507%}
 .slot.sel>b{display:none}
+/* animaciones del tablero: CSS en loop, sin peso */
+#tsvg .ice{transform-box:fill-box;transform-origin:center;animation:iceB 3.2s ease-in-out infinite}
+@keyframes iceB{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+#tsvg .spk{transform-box:fill-box;transform-origin:center;animation:spk 2.2s ease-in-out infinite;opacity:0}
+@keyframes spk{0%,100%{opacity:0;transform:scale(.4) rotate(0)}45%{opacity:1;transform:scale(1.15) rotate(45deg)}70%{opacity:0;transform:scale(.6) rotate(90deg)}}
+#tsvg .shine{animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(0)}100%{transform:translateX(190px)}}
+#tsvg .gift{transform-box:fill-box;transform-origin:50% 100%;animation:gift 2.6s ease-in-out infinite}
+@keyframes gift{0%,60%,100%{transform:translateY(0) rotate(0)}68%{transform:translateY(-10px) rotate(-8deg)}76%{transform:translateY(0) rotate(6deg)}84%{transform:translateY(-4px) rotate(-3deg)}92%{transform:translateY(0) rotate(0)}}
+#tsvg .giftGlow{fill:#F6C445;transform-box:fill-box;transform-origin:center;animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:0;transform:scale(.7)}50%{opacity:.32;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#tsvg .ice,#tsvg .spk,#tsvg .shine,#tsvg .gift,#tsvg .giftGlow{animation:none}#tsvg .spk{opacity:1}}
 </style>
 </head>
 <body>
@@ -348,7 +360,7 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 <section class="view boardwrap" id="v-tablero" hidden>
   <div class="track" id="track">
     <svg id="tsvg" viewBox="-320 -150 1920 1080" aria-hidden="true"></svg>
-    <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+    <canvas class="snowcv" id="snow" aria-hidden="true"></canvas>
     <div id="tlayer"></div>
     <div class="banner" id="banner" hidden></div>
     <div class="bigdie" id="bigdie" hidden>?</div>
@@ -763,17 +775,20 @@ function buildTrack(){
   const P = [[9,859],[146,863],[282,866],[420,865],[566,863],[722,859],[865,853],[986,838],[1109,804],[1228,746],[1298,645],[1209,561],[1054,540],[893,555],[735,564],[575,564],[410,568],[254,549],[95,502],[3,413],[76,307],[203,258],[341,231],[479,213],[621,198],[770,192],[919,195],[1067,201],[1214,186],[1370,138]];
   CELLPOS = { 0: { x: -136, y: 853 } }; P.forEach(([x, y], i) => CELLPOS[i + 1] = { x, y });
   const star = (x, y, r) => { let d = ""; for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .48 : r, an = -Math.PI / 2 + i * Math.PI / 5; d += (i ? "L" : "M") + (x + rr * Math.cos(an)).toFixed(1) + " " + (y + rr * Math.sin(an)).toFixed(1); } return d + "Z"; };
-  const badge = (n, draw) => { const { x, y } = CELLPOS[n], g = el("g", { transform: `translate(${x + 40} ${y - 42})` });
+  const badge = (n, draw, cls) => { const { x, y } = CELLPOS[n], o = el("g", { transform: `translate(${x + 40} ${y - 42})` }), g = el("g", cls ? { class: cls } : {}, o);
     el("circle", { r: 24, fill: "#FFF8EC", stroke: INK, "stroke-width": 4 }, g); draw(g); };
   /* pruebas: regalito */
-  TESTS.forEach(n => badge(n, g => { el("rect", { x: -12, y: -6, width: 24, height: 18, fill: "#E0483B", stroke: INK, "stroke-width": 3 }, g);
-    el("rect", { x: -14, y: -12, width: 28, height: 7, fill: "#E0483B", stroke: INK, "stroke-width": 3 }, g); el("path", { d: "M0 -12 V12", stroke: "#F6C445", "stroke-width": 4 }, g); }));
+  TESTS.forEach((n, i) => { const { x, y } = CELLPOS[n]; el("circle", { cx: x, cy: y, r: 58, class: "giftGlow", style: `animation-delay:${-i * .37}s` }); });
+  TESTS.forEach((n, i) => badge(n, g => { g.style.animationDelay = (-i * .37) + "s"; el("rect", { x: -12, y: -6, width: 24, height: 18, fill: "#E0483B", stroke: INK, "stroke-width": 3 }, g);
+    el("rect", { x: -14, y: -12, width: 28, height: 7, fill: "#E0483B", stroke: INK, "stroke-width": 3 }, g); el("path", { d: "M0 -12 V12", stroke: "#F6C445", "stroke-width": 4 }, g); }, "gift"));
   /* casillero 10 congelado */
-  { const { x, y } = CELLPOS[POZO], g = el("g", { transform: `translate(${x + 14} ${y + 6}) rotate(44)` });
+  { const { x, y } = CELLPOS[POZO], g0 = el("g", { transform: `translate(${x + 14} ${y + 6}) rotate(44)` }), g = el("g", { class: "ice" }, g0);
     el("ellipse", { cx: 0, cy: 0, rx: 78, ry: 66, fill: "#BFE6FA", opacity: .95, stroke: "#5AA9D6", "stroke-width": 4 }, g);
     el("path", { d: "M-40 -30 L-10 -8 L-24 18 M10 -40 L4 -12 L30 6 L18 34 M-50 30 L-30 22", stroke: "#FFFFFF", "stroke-width": 4, fill: "none", "stroke-linecap": "round", opacity: .9 }, g);
     { const t = el("text", { x: 0, y: 14, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 40, "font-weight": 700, fill: "#1E4E70", transform: "rotate(-44)" }, g); t.textContent = "10"; }
-    [[-34,-38],[38,-30],[24,30]].forEach(([a, b]) => el("path", { d: `M${a} ${b - 8} V${b + 8} M${a - 7} ${b - 4} L${a + 7} ${b + 4} M${a - 7} ${b + 4} L${a + 7} ${b - 4}`, stroke: "#FFF", "stroke-width": 2.5 }, g)); }
+    [[-34,-38],[38,-30],[24,30],[-52,6],[50,10]].forEach(([a, b], i) => el("path", { class: "spk", style: `animation-delay:${i * .45}s`, d: `M${a} ${b - 8} V${b + 8} M${a - 7} ${b - 4} L${a + 7} ${b + 4} M${a - 7} ${b + 4} L${a + 7} ${b - 4}`, stroke: "#FFF", "stroke-width": 2.5 }, g));
+    el("rect", { class: "shine", x: -95, y: -80, width: 26, height: 160, fill: "#FFFFFF", opacity: .55, "clip-path": "url(#iceClip)" }, g);
+    const cp = el("clipPath", { id: "iceClip" }, g); el("ellipse", { cx: 0, cy: 0, rx: 78, ry: 66 }, cp); }
   /* muñeco: perdés turno */
   badge(POZO, g => { el("circle", { cy: 6, r: 9, fill: "#FFF", stroke: INK, "stroke-width": 3 }, g); el("circle", { cy: -8, r: 6, fill: "#FFF", stroke: INK, "stroke-width": 3 }, g); el("path", { d: "M-7 -14 h14 M-4 -14 v-6 h8 v6", stroke: INK, "stroke-width": 3, fill: INK }, g); });
   /* bicho verde: roba estrella */
