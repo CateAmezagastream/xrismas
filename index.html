@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Xrismas Party</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@500;600;700&family=Patrick+Hand&family=Poppins:wght@600;800&family=DM+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&family=Poppins:wght@400;500;600;700;800;900&family=DM+Sans:wght@500;700&display=swap">
 <style>
 /* Layout: celular en una columna (crear y jugar); proyector a pantalla completa (sala y tablero) */
 :root{
@@ -249,19 +249,33 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 
 /* ===== Estética del tablero: cielo de atardecer, nieve crema, madera y tinta ===== */
 :root{--bg:#1B4C63;--bg-dk:#2B2420;--panel:#FBF1DE;--frame:#D9352B;--frame-dk:#2B2420;--ink:#2B2420;--gold:#F6B934;--gold-dk:#C98A14;--snow:#F3E9D6;
-  --wood:#8A5A3C;--wood-dk:#6B4428;--pixel:"Lilita One","Fredoka","Trebuchet MS",system-ui,sans-serif}
+  --wood:#8A5A3C;--wood-dk:#6B4428;--pixel:"Poppins","Trebuchet MS",system-ui,sans-serif;--body:"Poppins",system-ui,sans-serif}
 body{background:url("fondo.webp") center top/max(100%,900px) auto no-repeat,linear-gradient(#FBE2BB 0,#F6EEDC 340px) #F6EEDC}
 .snow{opacity:.35}
 h1{display:table;margin:0 auto;position:relative;color:var(--ink);text-shadow:none;background:var(--panel);border:4px solid var(--ink);border-radius:6px;
-  padding:.1em .8em .15em;font-weight:400;letter-spacing:.02em;box-shadow:0 5px 0 rgba(43,36,32,.35)}
+  padding:.1em .8em .15em;font-weight:900;letter-spacing:-.01em;box-shadow:0 5px 0 rgba(43,36,32,.35)}
 h1::before,h1::after{content:"";position:absolute;top:28%;width:1.1em;height:85%;background:#E9DDC4;border:4px solid var(--ink);z-index:-1}
 h1::before{left:-.8em;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,35% 50%)}
 h1::after{right:-.8em;clip-path:polygon(0 0,100% 0,65% 50%,100% 100%,0 100%)}
 .card,.lobby{border:4px solid var(--ink);border-image:none;border-radius:18px;background:var(--panel);box-shadow:0 7px 0 var(--ink)}
 .lobby{border-width:5px;border-radius:26px;box-shadow:0 12px 0 var(--ink)}
 .step,.lobby h2,.msg{color:var(--frame)}
-.lobby h2{font-weight:400;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
-.lobby-count,.pl b,.row b,.slot b,.me h2,.status strong,.event strong{font-weight:400}
+.lobby h2{font-weight:900;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
+body{font-weight:500}
+.lobby-count,.me h2,.status strong,.event strong{font-weight:800}
+.pl b,.row b,.slot b{font-weight:700}
+.step,.pick-l,.slot small,.row small{font-weight:800;letter-spacing:.04em}
+.btn,.seg button{font-weight:700}.btn.main,.btn.big{font-weight:900}
+input[type=text]{font-weight:700}
+.hint,.rules,.event,.status p{font-weight:400}
+.die{font-weight:900}
+/* cogollos animados de fondo */
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.deco svg{position:absolute;bottom:-1vh;overflow:visible}
+.deco .tree{transform-box:fill-box;transform-origin:50% 100%;animation:sway 9s ease-in-out infinite}
+.deco .cap{animation:cap 9s ease-in infinite}
+.snowbg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+@media (prefers-reduced-motion:reduce){.deco .tree,.deco .cap{animation:none}.deco .cap{opacity:0}}
 .btn{border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);background:#FFFBF2}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .btn.main{background:var(--gold)}
@@ -289,6 +303,7 @@ input[type=text]{border:3px solid var(--ink);border-radius:12px;background:#FFFB
 </style>
 </head>
 <body>
+<div class="deco" id="deco" aria-hidden="true"></div><canvas class="snowbg" id="snowbg" aria-hidden="true"></canvas>
 <div class="snow" aria-hidden="true"></div>
 
 <div class="gate" id="gate">
@@ -1010,6 +1025,31 @@ route(); paintAdmin(); loadPlayers(); loadState();
   }
   function check(){ const want = view === "tablero" && !document.hidden; if (want && !on) { on = true; last = performance.now(); requestAnimationFrame(tick); } else if (!want) on = false; }
   document.addEventListener("visibilitychange", check); addEventListener("hashchange", () => setTimeout(check, 50)); addEventListener("resize", () => { W = 0; });
+  setInterval(check, 1000); check();
+})();
+
+/* ---------- Cogollos animados y nieve en las otras pantallas (loop, sin peso extra) ---------- */
+(function(){
+  const NS = "http://www.w3.org/2000/svg", deco = $("deco");
+  const T = [["left:-3vw", 38], ["left:9vw", 22], ["right:-3vw", 42], ["right:10vw", 24]];
+  T.forEach(([pos, vh], i) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 100 137"); s.setAttribute("style", `${pos};height:min(${vh}vh,${Math.round(vh * .9)}vw)`);
+    const g = document.createElementNS(NS, "g"); g.setAttribute("class", "tree"); g.style.animationDelay = (-i * 2.1) + "s";
+    const im = document.createElementNS(NS, "image"); im.setAttribute("href", "arbol.webp"); im.setAttribute("width", 100); im.setAttribute("height", 137); g.appendChild(im);
+    const c = document.createElementNS(NS, "g"); c.setAttribute("class", "cap"); c.style.animationDelay = (-i * 2.1) + "s";
+    [[.5,.06,.07],[.4,.22,.1],[.6,.24,.1],[.3,.42,.12],[.7,.44,.12],[.22,.62,.13],[.78,.64,.13],[.5,.5,.08]].forEach(([px, py, sp], k) => {
+      for (let j = 0; j < 4; j++) { const r = 100 * (.022 + ((k * 7 + j * 3) % 5) * .006), e = document.createElementNS(NS, "circle");
+        e.setAttribute("cx", 100 * (px + (j - 1.5) * sp / 2.2)); e.setAttribute("cy", 137 * py + (j % 2 ? -r * .4 : r * .15)); e.setAttribute("r", r); e.setAttribute("fill", "#fff"); c.appendChild(e); } });
+    g.appendChild(c); s.appendChild(g); deco.appendChild(s); });
+  const cv = $("snowbg"), cx = cv.getContext("2d"); let W = 0, H = 0, F = [], on = false, last = 0;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const fl = y => { const z = Math.random(); return { x: Math.random() * W, y: y ?? Math.random() * H, r: 1.2 + z * 2.6, v: 20 + z * 45, s: Math.random() * 6.28, a: .5 + z * .45 }; };
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); F = Array.from({ length: Math.round(W * H / 9000) }, () => fl()); };
+  function tick(t){ if (!on) return; const dt = Math.min((t - last) / 1000, .05); last = t; cx.clearRect(0, 0, W, H); cx.fillStyle = "#fff";
+    for (const f of F) { f.y += f.v * dt; f.s += dt; f.x += Math.sin(f.s) * .3 + 6 * dt; if (f.y > H + 4) Object.assign(f, fl(-4)); if (f.x > W + 4) f.x = -4;
+      cx.globalAlpha = f.a; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); } requestAnimationFrame(tick); }
+  function check(){ const want = view !== "tablero" && !document.hidden; deco.hidden = view === "tablero"; cv.hidden = !want;
+    if (want && !on) { on = true; if (!W) size(); last = performance.now(); requestAnimationFrame(tick); } else if (!want) on = false; }
+  addEventListener("resize", () => { if (on) size(); }); document.addEventListener("visibilitychange", check); addEventListener("hashchange", () => setTimeout(check, 50));
   setInterval(check, 1000); check();
 })();
 </script>
