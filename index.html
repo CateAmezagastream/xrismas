@@ -871,7 +871,7 @@ function buildTrack(){
   TESTS.forEach((n, i) => badge(n, g => { g.style.animationDelay = (-i * .37) + "s"; el("rect", { x: -12, y: -6, width: 24, height: 18, fill: "#E0483B", stroke: INK, "stroke-width": 3 }, g);
     el("rect", { x: -14, y: -12, width: 28, height: 7, fill: "#E0483B", stroke: INK, "stroke-width": 3 }, g); el("path", { d: "M0 -12 V12", stroke: "#F6C445", "stroke-width": 4 }, g); }, "gift"));
   /* casillero 10 congelado: la casilla entera pintada de hielo */
-  { const pts = "1224,672 1179,707 1143,727 1201,833 1260,806 1299,779 1301,726", { x, y } = CELLPOS[POZO];
+  { const pts = "1226,670 1220,670 1177,705 1141,725 1143,735 1199,834 1223,827 1284,794 1315,770 1334,751 1334,746", { x, y } = CELLPOS[POZO];
     const df = el("defs", {}); const lg = el("linearGradient", { id: "iceG", x1: 0, y1: 0, x2: 1, y2: 1 }, df);
     [["0", "#E8F7FF"], [".5", "#A9DCF5"], ["1", "#6FBDE6"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, lg));
     const cp = el("clipPath", { id: "iceClip" }, df); el("polygon", { points: pts }, cp);
