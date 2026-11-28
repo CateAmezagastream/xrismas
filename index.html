@@ -235,8 +235,8 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 @keyframes gpup{0%,40%,100%{transform:translateX(0)}50%,70%{transform:translateX(-5px)}80%,90%{transform:translateX(5px)}}
 #tsvg .geyes{transform-box:fill-box;transform-origin:center;animation:gblink 4s infinite}
 @keyframes gblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-#tsvg .gsmile{animation:gsm 4s ease-in-out infinite}
-@keyframes gsm{0%,60%,100%{opacity:.85}70%,85%{opacity:1;stroke-width:5}}
+#tsvg .gsmile{transform-box:fill-box;transform-origin:center;animation:gsm 4s ease-in-out infinite}
+@keyframes gsm{0%,60%,100%{transform:scale(1)}70%,85%{transform:scale(1.12) rotate(-3deg)}}
 #tsvg .grinch{transform-box:fill-box;transform-origin:center;animation:gwob 4s ease-in-out infinite}
 @keyframes gwob{0%,74%,100%{transform:rotate(0)}78%{transform:rotate(-1.5deg)}82%{transform:rotate(1.5deg)}86%{transform:rotate(0)}}
 #tsvg .twk{transform-box:fill-box;transform-origin:center;animation:twk 2.4s ease-in-out infinite;opacity:0}
@@ -838,9 +838,16 @@ function buildTrack(){
       el("circle", { class: "gpup", cx: x + dx + 2, cy: y + dy + 1, r: 3.6, fill: "#C0281E" }, eyes); });
     el("path", { d: `M${x - 44} ${y - 40} l18 6 M${x + 2} ${y - 42} l-18 6`, stroke: "#16330C", "stroke-width": 4, "stroke-linecap": "round" }, g);
     /* sonrisa pícara */
-    el("path", { class: "gsmile", d: `M${x + 14} ${y + 26} q22 18 46 -6`, stroke: "#16330C", "stroke-width": 4, fill: "none", "stroke-linecap": "round" }, g);
+    /* boca de villano: sonrisa torcida con dientes */
+    { const m = el("g", { class: "gsmile" }, g), q = (p0, p1, p2, t) => (1 - t) * (1 - t) * p0 + 2 * (1 - t) * t * p1 + t * t * p2;
+      const A = [x - 52, y - 4], B = [x + 54, y - 18], up = [x + 2, y + 8], lo = [x - 6, y + 40];
+      el("path", { d: `M${A[0]} ${A[1]} Q${up[0]} ${up[1]} ${B[0]} ${B[1]} Q${lo[0]} ${lo[1]} ${A[0]} ${A[1]}Z`, fill: "#3A0D0A", stroke: "#16330C", "stroke-width": 4, "stroke-linejoin": "round" }, m);
+      let teeth = ""; for (let i = 1; i < 9; i++) { const t0 = (i - .45) / 9, t1 = (i + .45) / 9, tm = i / 9, lx = q(A[0], up[0], B[0], t0), ly = q(A[1], up[1], B[1], t0), rx = q(A[0], up[0], B[0], t1), ry = q(A[1], up[1], B[1], t1), mx = q(A[0], up[0], B[0], tm), my = q(A[1], up[1], B[1], tm) + 9;
+        teeth += `M${lx.toFixed(1)} ${ly.toFixed(1)} L${mx.toFixed(1)} ${my.toFixed(1)} L${rx.toFixed(1)} ${ry.toFixed(1)}Z `; }
+      el("path", { d: teeth, fill: "#F4EFC8", stroke: "#16330C", "stroke-width": 1.5, "stroke-linejoin": "round" }, m);
+      el("path", { d: `M${A[0] - 4} ${A[1] - 8} q-4 6 2 12 M${B[0] + 2} ${B[1] - 10} q6 4 2 12`, stroke: "#16330C", "stroke-width": 3.5, fill: "none", "stroke-linecap": "round" }, m); }
     el("polygon", { points: pts, fill: "none", stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, g);
-    const t = el("text", { x: x + 14, y: y + 26, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 36, "font-weight": 800, fill: "#16330C" }, g); t.textContent = "25"; }
+    const t = el("text", { x: x + 50, y: y + 46, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 26, "font-weight": 800, fill: "#16330C" }, g); t.textContent = "25"; }
   /* estrella del 21 (la tercera; 6 y 14 ya vienen en el dibujo) */
   { const { x, y } = CELLPOS[21]; el("path", { d: star(x, y + 2, 46), fill: "#F6B934", stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" });
     const t = el("text", { x, y: y + 14, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 30, "font-weight": 800, fill: INK }); t.textContent = "21"; }
