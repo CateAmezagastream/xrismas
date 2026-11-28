@@ -329,6 +329,9 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 .tkw .tkname{border:.15vw solid var(--ink);border-radius:999px;background:var(--panel);padding:0 .45vw;font-size:1.5vw;line-height:1.25;letter-spacing:.05em;box-shadow:0 .2vw 0 var(--ink)}
 .tkw .tkname span{color:#CFC3AC}.tkw .tkname span.on{color:var(--gold);-webkit-text-stroke:.06vw var(--ink)}
 .tkw:not(.turn) .tkname{display:none}
+#tsvg .bannerG{transform-box:fill-box;transform-origin:50% -60%;animation:cartel 5s ease-in-out infinite}
+#tsvg .bnSnow{animation:nieveTop 10s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#tsvg .bannerG,#tsvg .bnSnow{animation:none}}
 </style>
 </head>
 <body>
@@ -878,7 +881,7 @@ function buildTrack(){
   const NS = "http://www.w3.org/2000/svg", INK = "#1E1E1E";
   const el = (t, a, parent) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (parent || svg).appendChild(e); return e; };
   /* tablero en capas: fondo, árboles animados, camino+Santa, árbol de adelante */
-  el("image", { href: "tablero_a.webp", x: -320, y: -211, width: 1920, height: 1202, preserveAspectRatio: "none" });
+  el("image", { href: "tablero_a.webp?v=2", x: -320, y: -211, width: 1920, height: 1202, preserveAspectRatio: "none" });
   const tree = (x, y, w, h, i) => { const g = el("g", { class: "tree", style: `animation-delay:${-i * 1.3}s` });
     el("image", { href: "arbol.webp", x, y, width: w, height: h, preserveAspectRatio: "none" }, g);
     const c = el("g", { class: "cap", filter: "url(#snowSoft)", style: `animation-delay:${-i * 1.3}s` }, g);
@@ -939,6 +942,9 @@ function buildTrack(){
   /* estrella del 21 (la tercera; 6 y 14 ya vienen en el dibujo) */
   { const { x, y } = CELLPOS[21]; el("path", { d: star(x, y + 2, 46), fill: "#F6B934", stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" });
     const t = el("text", { x, y: y + 14, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 30, "font-weight": 800, fill: INK }); t.textContent = "21"; }
+  /* Cartel XMAS PARTY: cuelga y se balancea, con nieve y acebo */
+  { const g = el("g", { class: "bannerG" }); const B = { x: 282.0, y: -168.6, width: 768.0, height: 239.8, preserveAspectRatio: "none" };
+    el("image", { ...B, href: "cartel.webp" }, g); el("image", { ...B, class: "bnSnow", href: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20900%20281%22%3E%3Cpath%20d%3D%22M150%2058%20Q162%2024%20173%2044%20Q185%2018%20196%2038%20Q208%2025%20219%2033%20Q231%2018%20242%2028%20Q254%209%20265%2024%20Q277%205%20288%2020%20Q300%206%20312%2017%20Q323%20-5%20335%2014%20Q346%20-7%20358%2012%20Q369%20-2%20381%2010%20Q392%203%20404%209%20Q415%20-9%20427%208%20Q438%20-9%20450%208%20Q462%20-5%20473%208%20Q485%20-7%20496%209%20Q508%20-7%20519%2010%20Q531%20-5%20542%2012%20Q554%209%20565%2014%20Q577%20-1%20588%2017%20Q600%20-0%20612%2020%20Q623%203%20635%2024%20Q646%2013%20658%2028%20Q669%2012%20681%2033%20Q692%2017%20704%2038%20Q715%2031%20727%2044%20Q738%2032%20750%2050%20L750%2060%20L750%2062%20L730%2054%20L710%2052%20L690%2044%20L670%2043%20L650%2036%20L630%2035%20L610%2029%20L590%2029%20L570%2024%20L550%2025%20L530%2020%20L510%2022%20L490%2018%20L470%2020%20L450%2017%20L430%2020%20L410%2018%20L390%2022%20L370%2020%20L350%2025%20L330%2024%20L310%2029%20L290%2029%20L270%2035%20L250%2036%20L230%2043%20L210%2044%20L190%2052%20L170%2054%20L150%2062%20Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%23BFD9EA%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" }, g); el("image", { ...B, href: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20900%20281%22%3E%3Cg%20transform%3D%22translate%28118%2070%29%20rotate%28-18%29%22%3E%3Cpath%20d%3D%22M0%200%20C10%20-18%2030%20-22%2044%20-14%20C38%20-10%2040%20-2%2046%202%20C30%208%2012%208%200%200Z%22%20fill%3D%22%232E7D32%22%20stroke%3D%22%231B3A1F%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M0%200%20C-10%20-18%20-30%20-22%20-44%20-14%20C-38%20-10%20-40%20-2%20-46%202%20C-30%208%20-12%208%200%200Z%22%20fill%3D%22%233B9142%22%20stroke%3D%22%231B3A1F%22%20stroke-width%3D%223%22/%3E%3Ccircle%20cx%3D%22-6%22%20cy%3D%22-6%22%20r%3D%227%22%20fill%3D%22%23D9352B%22%20stroke%3D%22%232B2420%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%227%22%20cy%3D%22-5%22%20r%3D%227%22%20fill%3D%22%23E0483B%22%20stroke%3D%22%232B2420%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-15%22%20r%3D%227%22%20fill%3D%22%23C62828%22%20stroke%3D%22%232B2420%22%20stroke-width%3D%222.5%22/%3E%3C/g%3E%3C/svg%3E" }, g); }
   /* META: copia de la estrella que hace un zoom cada tanto */
   el("image", { class: "metaZ", href: "meta.webp", x: 1278, y: 41, width: 182, height: 177 });
   /* destellos sobre las 3 estrellas */
@@ -1083,7 +1089,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-1923";
+const BUILD = "b20261128-1925";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
