@@ -218,7 +218,7 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 #tsvg .spk{transform-box:fill-box;transform-origin:center;animation:spk 2.2s ease-in-out infinite;opacity:0}
 @keyframes spk{0%,100%{opacity:0;transform:scale(.4) rotate(0)}45%{opacity:1;transform:scale(1.15) rotate(45deg)}70%{opacity:0;transform:scale(.6) rotate(90deg)}}
 #tsvg .shine{animation:shine 3.6s ease-in-out infinite}
-@keyframes shine{0%,55%{transform:translateX(0)}100%{transform:translateX(190px)}}
+@keyframes shine{0%,55%{translate:0 0}100%{translate:260px 0}}
 #tsvg .gift{transform-box:fill-box;transform-origin:50% 100%;animation:gift 2.6s ease-in-out infinite}
 @keyframes gift{0%,60%,100%{transform:translateY(0) rotate(0)}68%{transform:translateY(-10px) rotate(-8deg)}76%{transform:translateY(0) rotate(6deg)}84%{transform:translateY(-4px) rotate(-3deg)}92%{transform:translateY(0) rotate(0)}}
 #tsvg .giftGlow{fill:#F6C445;transform-box:fill-box;transform-origin:center;animation:glow 2.6s ease-in-out infinite}
@@ -229,6 +229,8 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 #tsvg .cap{animation:cap 9s ease-in infinite}
 @keyframes cap{0%{opacity:0;transform:translateY(0)}8%{opacity:.2}70%{opacity:.92;transform:translateY(0)}76%{opacity:.92;transform:translateY(0)}86%{opacity:0;transform:translateY(60px)}100%{opacity:0;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){#tsvg .tree,#tsvg .cap{animation:none}#tsvg .cap{opacity:0}}
+#tsvg .gshine{animation:gsh 2.8s ease-in-out infinite}
+@keyframes gsh{0%,100%{opacity:0}50%{opacity:.45}}
 </style>
 </head>
 <body>
@@ -798,18 +800,23 @@ function buildTrack(){
   TESTS.forEach((n, i) => { const { x, y } = CELLPOS[n]; el("circle", { cx: x, cy: y, r: 58, class: "giftGlow", style: `animation-delay:${-i * .37}s` }); });
   TESTS.forEach((n, i) => badge(n, g => { g.style.animationDelay = (-i * .37) + "s"; el("rect", { x: -12, y: -6, width: 24, height: 18, fill: "#E0483B", stroke: INK, "stroke-width": 3 }, g);
     el("rect", { x: -14, y: -12, width: 28, height: 7, fill: "#E0483B", stroke: INK, "stroke-width": 3 }, g); el("path", { d: "M0 -12 V12", stroke: "#F6C445", "stroke-width": 4 }, g); }, "gift"));
-  /* casillero 10 congelado */
-  { const { x, y } = CELLPOS[POZO], g0 = el("g", { transform: `translate(${x + 14} ${y + 6}) rotate(44)` }), g = el("g", { class: "ice" }, g0);
-    el("ellipse", { cx: 0, cy: 0, rx: 78, ry: 66, fill: "#BFE6FA", opacity: .95, stroke: "#5AA9D6", "stroke-width": 4 }, g);
-    el("path", { d: "M-40 -30 L-10 -8 L-24 18 M10 -40 L4 -12 L30 6 L18 34 M-50 30 L-30 22", stroke: "#FFFFFF", "stroke-width": 4, fill: "none", "stroke-linecap": "round", opacity: .9 }, g);
-    { const t = el("text", { x: 0, y: 14, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 40, "font-weight": 700, fill: "#1E4E70", transform: "rotate(-44)" }, g); t.textContent = "10"; }
-    [[-34,-38],[38,-30],[24,30],[-52,6],[50,10]].forEach(([a, b], i) => el("path", { class: "spk", style: `animation-delay:${i * .45}s`, d: `M${a} ${b - 8} V${b + 8} M${a - 7} ${b - 4} L${a + 7} ${b + 4} M${a - 7} ${b + 4} L${a + 7} ${b - 4}`, stroke: "#FFF", "stroke-width": 2.5 }, g));
-    el("rect", { class: "shine", x: -95, y: -80, width: 26, height: 160, fill: "#FFFFFF", opacity: .55, "clip-path": "url(#iceClip)" }, g);
-    const cp = el("clipPath", { id: "iceClip" }, g); el("ellipse", { cx: 0, cy: 0, rx: 78, ry: 66 }, cp); }
-  /* muñeco: perdés turno */
-  badge(POZO, g => { el("circle", { cy: 6, r: 9, fill: "#FFF", stroke: INK, "stroke-width": 3 }, g); el("circle", { cy: -8, r: 6, fill: "#FFF", stroke: INK, "stroke-width": 3 }, g); el("path", { d: "M-7 -14 h14 M-4 -14 v-6 h8 v6", stroke: INK, "stroke-width": 3, fill: INK }, g); });
-  /* bicho verde: roba estrella */
-  badge(GRINCH, g => { el("path", { d: "M-12 10 Q-16 -12 0 -14 Q16 -12 12 10Z", fill: "#7BBF4A", stroke: INK, "stroke-width": 3 }, g); el("path", { d: "M-8 -4 l5 2 M8 -4 l-5 2 M-6 4 Q0 9 7 3", stroke: INK, "stroke-width": 2.5, fill: "none" }, g); });
+  /* casillero 10 congelado: la casilla entera pintada de hielo */
+  { const pts = "1224,672 1179,707 1143,727 1201,833 1260,806 1299,779 1301,726", { x, y } = CELLPOS[POZO];
+    const df = el("defs", {}); const lg = el("linearGradient", { id: "iceG", x1: 0, y1: 0, x2: 1, y2: 1 }, df);
+    [["0", "#E8F7FF"], [".5", "#A9DCF5"], ["1", "#6FBDE6"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, lg));
+    const cp = el("clipPath", { id: "iceClip" }, df); el("polygon", { points: pts }, cp);
+    const g = el("g", { class: "ice" });
+    el("polygon", { points: pts, fill: "url(#iceG)", stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, g);
+    const k = el("g", { "clip-path": "url(#iceClip)" }, g);
+    el("path", { d: `M${x - 70} ${y - 20} L${x - 30} ${y - 2} L${x - 42} ${y + 26} M${x + 6} ${y - 60} L${x} ${y - 28} L${x + 34} ${y - 10} L${x + 22} ${y + 30} M${x - 20} ${y + 40} L${x + 10} ${y + 52}`, stroke: "#FFFFFF", "stroke-width": 3.5, fill: "none", "stroke-linecap": "round", opacity: .9 }, k);
+    el("rect", { class: "shine", x: x - 140, y: y - 110, width: 26, height: 230, fill: "#FFFFFF", opacity: .6, transform: `rotate(20 ${x} ${y})` }, k);
+    [[-38,-34],[40,-24],[26,34],[-50,14],[52,8]].forEach(([a, b], i) => el("path", { class: "spk", style: `animation-delay:${i * .45}s`, d: `M${x + a} ${y + b - 8} V${y + b + 8} M${x + a - 7} ${y + b - 4} L${x + a + 7} ${y + b + 4} M${x + a - 7} ${y + b + 4} L${x + a + 7} ${y + b - 4}`, stroke: "#FFF", "stroke-width": 2.5 }, k));
+    const t = el("text", { x, y: y + 14, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 40, "font-weight": 800, fill: "#1E4E70" }, g); t.textContent = "10"; }
+  /* casillero 25 del Grinch: pintado de verde */
+  { const { x, y } = CELLPOS[GRINCH], g = el("g", { class: "grinch" });
+    el("polygon", { points: "691,145 545,157 557,248 697,239", fill: "#5FAE3E", stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, g);
+    el("polygon", { class: "gshine", points: "691,145 545,157 557,248 697,239", fill: "#B6F07A" }, g);
+    const t = el("text", { x, y: y + 13, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 38, "font-weight": 800, fill: "#16330C" }, g); t.textContent = "25"; }
 }
 const TOK = {};
 function renderTrack(){
