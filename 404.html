@@ -167,7 +167,7 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 .tkw .mini{width:100%}
 .tkw.alto{transform:translate(-50%,-58%)}
 .tkw .mini.big{transform:scale(.85);transform-origin:50% 100%}
-.tkw .mini.big .c,.tkw .mini.big .accw{scale:1.6;transform-origin:50% 100%;transition:scale .5s cubic-bezier(.3,1.6,.5,1)}
+.tkw .mini.big .c,.tkw .mini.big .accw{scale:1;transform-origin:50% 100%;transition:scale .5s cubic-bezier(.3,1.6,.5,1)}
 .tkw.turn .mini.big .c,.tkw.turn .mini.big .accw{scale:2.2;animation:inflar 1.4s ease-in-out .5s infinite}
 @keyframes inflar{0%,100%{scale:2.2}50%{scale:2.4}}
 .tkw .tkname{left:50%;top:100%;transform:translateX(-50%)}
@@ -1089,7 +1089,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-1925";
+const BUILD = "b20261128-1927";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
