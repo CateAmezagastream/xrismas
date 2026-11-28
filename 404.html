@@ -250,7 +250,7 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 /* ===== Estética del tablero: cielo de atardecer, nieve crema, madera y tinta ===== */
 :root{--bg:#1B4C63;--bg-dk:#2B2420;--panel:#FBF1DE;--frame:#D9352B;--frame-dk:#2B2420;--ink:#2B2420;--gold:#F6B934;--gold-dk:#C98A14;--snow:#F3E9D6;
   --wood:#8A5A3C;--wood-dk:#6B4428;--pixel:"Poppins","Trebuchet MS",system-ui,sans-serif;--body:"Poppins",system-ui,sans-serif}
-body{background:url("fondo.webp") center top/max(100%,900px) auto no-repeat,linear-gradient(#FBE2BB 0,#F6EEDC 340px) #F6EEDC}
+body{background:url("fondo.webp?v=2") center top/max(100%,1000px) auto no-repeat #F6EEDC}
 .snow{opacity:.35}
 h1{display:table;margin:0 auto;position:relative;color:var(--ink);text-shadow:none;background:var(--panel);border:4px solid var(--ink);border-radius:6px;
   padding:.1em .8em .15em;font-weight:900;letter-spacing:-.01em;box-shadow:0 5px 0 rgba(43,36,32,.35)}
@@ -287,7 +287,7 @@ input[type=text]{border:3px solid var(--ink);border-radius:12px;background:#FFFB
 .slot small,.row small{color:var(--frame)}
 .seg button{border:3px solid var(--ink);border-radius:10px;background:#FFFBF2}
 .seg button[aria-pressed="true"]{background:var(--gold);box-shadow:inset 0 -4px 0 var(--gold-dk)}
-.sticky{background:linear-gradient(#1B4C63,#24506A)}
+.sticky{background:transparent}
 .status,.lobby-qr{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.08)),repeating-linear-gradient(90deg,var(--wood) 0 40px,#94633F 40px 42px,var(--wood) 42px 90px);
   color:#FFF6E6;border:4px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--ink);text-shadow:0 2px 0 var(--wood-dk)}
 .lobby-qr #qr{border:4px solid var(--ink);border-radius:12px}
@@ -1054,7 +1054,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-1911";
+const BUILD = "b20261128-1913";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 </script>
