@@ -300,6 +300,31 @@ input[type=text]{border:3px solid var(--ink);border-radius:12px;background:#FFFB
 .boardwrap{background:#16323F}
 .link{color:var(--ink);background:rgba(251,241,222,.9);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;text-decoration:none}
 .lobby-count{color:var(--ink)}
+/* Título: el cartel XMAS PARTY del tablero, colgando y con nieve encima */
+h1.cartel{display:block;position:relative;width:min(92vw,440px);aspect-ratio:900/281;margin:4px auto 0;padding:0;background:url("cartel.webp") center/contain no-repeat;
+  border:0;box-shadow:none;filter:drop-shadow(0 6px 0 rgba(43,36,32,.35));transform-origin:50% -40%;animation:cartel 5s ease-in-out infinite}
+h1.cartel::before{content:none}
+h1.cartel span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+h1.cartel .nieveTop{position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20900%20281%22%3E%3Cpath%20d%3D%22M150%2058%20Q162%2024%20173%2044%20Q185%2018%20196%2038%20Q208%2025%20219%2033%20Q231%2018%20242%2028%20Q254%209%20265%2024%20Q277%205%20288%2020%20Q300%206%20312%2017%20Q323%20-5%20335%2014%20Q346%20-7%20358%2012%20Q369%20-2%20381%2010%20Q392%203%20404%209%20Q415%20-9%20427%208%20Q438%20-9%20450%208%20Q462%20-5%20473%208%20Q485%20-7%20496%209%20Q508%20-7%20519%2010%20Q531%20-5%20542%2012%20Q554%209%20565%2014%20Q577%20-1%20588%2017%20Q600%20-0%20612%2020%20Q623%203%20635%2024%20Q646%2013%20658%2028%20Q669%2012%20681%2033%20Q692%2017%20704%2038%20Q715%2031%20727%2044%20Q738%2032%20750%2050%20L750%2060%20L750%2062%20L730%2054%20L710%2052%20L690%2044%20L670%2043%20L650%2036%20L630%2035%20L610%2029%20L590%2029%20L570%2024%20L550%2025%20L530%2020%20L510%2022%20L490%2018%20L470%2020%20L450%2017%20L430%2020%20L410%2018%20L390%2022%20L370%2020%20L350%2025%20L330%2024%20L310%2029%20L290%2029%20L270%2035%20L250%2036%20L230%2043%20L210%2044%20L190%2052%20L170%2054%20L150%2062%20Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%23BFD9EA%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center/100% 100% no-repeat;animation:nieveTop 10s ease-in-out infinite}
+h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;border:0;clip-path:none;z-index:1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20900%20281%22%3E%3Cg%20transform%3D%22translate%28118%2070%29%20rotate%28-18%29%22%3E%3Cpath%20d%3D%22M0%200%20C10%20-18%2030%20-22%2044%20-14%20C38%20-10%2040%20-2%2046%202%20C30%208%2012%208%200%200Z%22%20fill%3D%22%232E7D32%22%20stroke%3D%22%231B3A1F%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M0%200%20C-10%20-18%20-30%20-22%20-44%20-14%20C-38%20-10%20-40%20-2%20-46%202%20C-30%208%20-12%208%200%200Z%22%20fill%3D%22%233B9142%22%20stroke%3D%22%231B3A1F%22%20stroke-width%3D%223%22/%3E%3Ccircle%20cx%3D%22-6%22%20cy%3D%22-6%22%20r%3D%227%22%20fill%3D%22%23D9352B%22%20stroke%3D%22%232B2420%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%227%22%20cy%3D%22-5%22%20r%3D%227%22%20fill%3D%22%23E0483B%22%20stroke%3D%22%232B2420%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-15%22%20r%3D%227%22%20fill%3D%22%23C62828%22%20stroke%3D%22%232B2420%22%20stroke-width%3D%222.5%22/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
+@keyframes cartel{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@keyframes nieveTop{0%,100%{opacity:1}88%{opacity:1;transform:translateY(0)}93%{opacity:0;transform:translateY(14px)}96%{opacity:0;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){h1.cartel,h1.cartel .nieveTop{animation:none}}
+/* Dado: crema con puntos, contorno de tinta, como el dado del cartel */
+.die,.bigdie{display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#FFFFFF,#FFF6E6 60%,#EFE2C8);border:4px solid var(--ink);border-radius:22%;
+  box-shadow:inset -6px -8px 0 rgba(201,170,120,.35),0 6px 0 var(--ink);font-family:var(--pixel);color:var(--ink)}
+.die{width:118px;height:118px}
+.bigdie{right:2%;top:3%;width:9vw;height:9vw;border-width:.35vw;box-shadow:inset -.5vw -.6vw 0 rgba(201,170,120,.35),0 .5vw 0 var(--ink)}
+.die .q,.bigdie .q{font-weight:900;font-size:3.6rem;line-height:1}.bigdie .q{font-size:5vw}
+.die .face,.bigdie .face{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:72%;height:72%;gap:6%}
+.die .face i,.bigdie .face i{display:block;border-radius:50%}
+.die .face i.on,.bigdie .face i.on{background:radial-gradient(circle at 35% 30%,#4A3F38,#1A1512 70%);box-shadow:0 2px 0 rgba(255,255,255,.6)}
+.die .face i.red,.bigdie .face i.red{background:radial-gradient(circle at 35% 30%,#FF6A5C,#C62828 70%);transform:scale(1.25)}
+.die.rolling,.bigdie.rolling{animation:tumble .36s linear infinite}
+@keyframes tumble{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-8%)}50%{transform:rotate(180deg) translateY(0)}75%{transform:rotate(270deg) translateY(-8%)}100%{transform:rotate(360deg)}}
+.die.landed,.bigdie.landed{animation:land .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes land{0%{transform:scale(1.25) rotate(-12deg)}60%{transform:scale(.94) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){.die.rolling,.bigdie.rolling,.die.landed,.bigdie.landed{animation:none}}
 </style>
 </head>
 <body>
@@ -308,7 +333,7 @@ input[type=text]{border:3px solid var(--ink);border-radius:12px;background:#FFFB
 
 <div class="gate" id="gate">
   <form class="card" id="gateForm">
-    <h1>Xrismas Party 🌲</h1>
+    <h1 class="cartel"><span>Xrismas Party</span><i class="nieveTop" aria-hidden="true"></i></h1>
     <div class="lights" aria-hidden="true"></div>
     <p class="hint">Fiesta privada. Ingresá la clave que te pasaron.</p>
     <label for="clave" class="step">Clave de la fiesta</label>
@@ -320,7 +345,7 @@ input[type=text]{border:3px solid var(--ink);border-radius:12px;background:#FFFB
 
 <!-- CELULAR: CREAR -->
 <section class="view phone" id="v-crear" hidden>
-  <h1>Xrismas Party 🌲</h1>
+  <h1 class="cartel"><span>Xrismas Party</span><i class="nieveTop" aria-hidden="true"></i></h1>
   <div class="card">
     <label class="step" for="nombre">Tu nombre</label>
     <input id="nombre" type="text" maxlength="14" placeholder="Escribí tu nombre">
@@ -391,12 +416,12 @@ input[type=text]{border:3px solid var(--ink);border-radius:12px;background:#FFFB
 
 <!-- CELULAR: JUGAR -->
 <section class="view phone" id="v-jugar" hidden>
-  <h1>Xrismas Party 🌲</h1>
+  <h1 class="cartel"><span>Xrismas Party</span><i class="nieveTop" aria-hidden="true"></i></h1>
   <div class="card">
     <div class="me"><div id="meFig"></div><div><h2 id="meName"></h2><p id="mePos"></p></div></div>
   </div>
   <div class="status" id="status"><strong>Esperando…</strong></div>
-  <div class="die" id="die">?</div>
+  <div class="die" id="die"><b class="q">?</b></div>
   <button class="btn main big" id="roll" type="button" disabled>Tirar el dado</button>
   <div class="event" id="event" hidden></div>
   <button class="link" id="again" type="button">Crear otro personaje</button>
@@ -440,7 +465,7 @@ input[type=text]{border:3px solid var(--ink);border-radius:12px;background:#FFFB
     <canvas class="snowcv" id="snow" aria-hidden="true"></canvas>
     <div id="tlayer"></div>
     <div class="banner" id="banner" hidden></div>
-    <div class="bigdie" id="bigdie" hidden>?</div>
+    <div class="bigdie" id="bigdie" hidden><b class="q">?</b></div>
     <div class="ov" id="ov" hidden><div class="ov-card"><div id="ov-fig"></div><div><h3 id="ov-t"></h3><p id="ov-p"></p></div></div></div>
     <button class="back" id="toLobby" type="button">Volver a la sala</button>
   </div>
@@ -765,16 +790,16 @@ let rolling = false;
 $("roll").addEventListener("click", async () => {
   if (rolling) return; rolling = true; $("roll").disabled = true;
   const die = $("die"); die.classList.add("rolling");
-  const tick = setInterval(() => { die.textContent = 1 + Math.floor(Math.random() * 6); }, 70);
+  const tick = setInterval(() => { setDie(die, 1 + Math.floor(Math.random() * 6)); }, 90);
   try {
     const [res] = await Promise.all([sb.rpc("tirar", { p_jugador: myId(), p_token: ls.get("xrismas-token") }), new Promise(r => setTimeout(r, 800))]);
     if (res.error) throw res.error;
     const s = res.data, m = s.last, d = m.d, kind = m.kind, to = m.to, text = moveText(m);
-    clearInterval(tick); die.classList.remove("rolling"); die.textContent = d;
+    clearInterval(tick); die.classList.remove("rolling"); setDie(die, d); die.classList.add("landed"); setTimeout(() => die.classList.remove("landed"), 600);
     const ev = $("event"); ev.hidden = false;
     ev.innerHTML = ""; const b = document.createElement("strong"); b.textContent = `Sacaste ${d}`; ev.append(b, document.createTextNode(" " + text));
     const prev = state; state = s; onState(prev);
-  } catch (e) { clearInterval(tick); die.classList.remove("rolling"); die.textContent = "?";
+  } catch (e) { clearInterval(tick); die.classList.remove("rolling"); setDie(die, "?");
     const ev = $("event"); ev.hidden = false; ev.textContent = /turno/.test(e.message || "") ? "Todavía no es tu turno." : "No se pudo tirar. Probá de nuevo."; }
   rolling = false; renderJugar();
 });
@@ -960,8 +985,8 @@ async function playMove(m){
   const p = byId(m.id), nm = p ? p.nombre : "", dz = $("bigdie");
   anim = { id: m.id, cell: m.from }; renderTrack();
   dz.hidden = false; dz.classList.add("rolling");
-  for (let i = 0; i < 5; i++) { dz.textContent = 1 + Math.floor(Math.random() * 6); await wait(60); }
-  dz.classList.remove("rolling"); dz.textContent = m.d;
+  for (let i = 0; i < 9; i++) { setDie(dz, 1 + Math.floor(Math.random() * 6)); await wait(90); }
+  dz.classList.remove("rolling"); setDie(dz, m.d); dz.classList.add("landed"); setTimeout(() => dz.classList.remove("landed"), 600);
   const peak = m.peak || m.mid;
   for (let c = m.from + 1; c <= peak; c++) { anim.cell = c; hopCell = c; renderTrack(); await wait(230); }
   if (m.bounce) for (let c = peak - 1; c >= m.mid; c--) { anim.cell = c; hopCell = c; renderTrack(); await wait(230); }
@@ -1054,9 +1079,14 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-1913";
+const BUILD = "b20261128-1919";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
+
+/* ---------- Dado con puntos de verdad ---------- */
+const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+function setDie(el, v){ el.innerHTML = ""; if (!PIPS[v]) { const q = document.createElement("b"); q.className = "q"; q.textContent = "?"; el.appendChild(q); return; }
+  const f = document.createElement("span"); f.className = "face"; for (let i = 1; i <= 9; i++) { const p = document.createElement("i"); if (PIPS[v].includes(i)) p.className = v === 1 ? "on red" : "on"; f.appendChild(p); } el.appendChild(f); el.setAttribute("aria-label", "Dado: " + v); }
 </script>
 </body>
 </html>
