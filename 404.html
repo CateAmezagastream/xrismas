@@ -325,6 +325,10 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 .die.landed,.bigdie.landed{animation:land .55s cubic-bezier(.3,1.6,.5,1)}
 @keyframes land{0%{transform:scale(1.25) rotate(-12deg)}60%{transform:scale(.94) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
 @media (prefers-reduced-motion:reduce){.die.rolling,.bigdie.rolling,.die.landed,.bigdie.landed{animation:none}}
+/* Bajo la ficha: solo las estrellas del jugador de turno */
+.tkw .tkname{border:.15vw solid var(--ink);border-radius:999px;background:var(--panel);padding:0 .45vw;font-size:1.5vw;line-height:1.25;letter-spacing:.05em;box-shadow:0 .2vw 0 var(--ink)}
+.tkw .tkname span{color:#CFC3AC}.tkw .tkname span.on{color:var(--gold);-webkit-text-stroke:.06vw var(--ink)}
+.tkw:not(.turn) .tkname{display:none}
 </style>
 </head>
 <body>
@@ -961,7 +965,7 @@ function renderTrack(){
     }
     t.classList.toggle("turn", id === cid);
     t.style.left = ((c.x + 320) / 19.2 + (k - 1) * 2.5 - 1.25) + "%"; t.style.top = (c.y + 211) / 12.02 + "%"; t.classList.toggle("alto", (c.y + 211) / 12.02 < 20);
-    t.querySelector(".tkname").textContent = (p.nombre || "") + " " + objsOf(id).map(o => OBJ_ICON[o]).join("");
+    { const n = objsOf(id).length, tg = t.querySelector(".tkname"); tg.innerHTML = [0, 1, 2].map(i => `<span class="${i < n ? "on" : ""}">★</span>`).join(""); tg.setAttribute("aria-label", n + " de 3 estrellas"); }
     keep.add(id);
   });
   Object.keys(TOK).forEach(id => { if (!keep.has(id)) { TOK[id].remove(); delete TOK[id]; } });
@@ -1079,7 +1083,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-1919";
+const BUILD = "b20261128-1921";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
