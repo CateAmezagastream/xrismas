@@ -231,6 +231,17 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 @media (prefers-reduced-motion:reduce){#tsvg .tree,#tsvg .cap{animation:none}#tsvg .cap{opacity:0}}
 #tsvg .gshine{animation:gsh 2.8s ease-in-out infinite}
 @keyframes gsh{0%,100%{opacity:0}50%{opacity:.45}}
+#tsvg .gpup{animation:gpup 4s ease-in-out infinite}
+@keyframes gpup{0%,40%,100%{transform:translateX(0)}50%,70%{transform:translateX(-5px)}80%,90%{transform:translateX(5px)}}
+#tsvg .geyes{transform-box:fill-box;transform-origin:center;animation:gblink 4s infinite}
+@keyframes gblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+#tsvg .gsmile{animation:gsm 4s ease-in-out infinite}
+@keyframes gsm{0%,60%,100%{opacity:.85}70%,85%{opacity:1;stroke-width:5}}
+#tsvg .grinch{transform-box:fill-box;transform-origin:center;animation:gwob 4s ease-in-out infinite}
+@keyframes gwob{0%,74%,100%{transform:rotate(0)}78%{transform:rotate(-1.5deg)}82%{transform:rotate(1.5deg)}86%{transform:rotate(0)}}
+#tsvg .twk{transform-box:fill-box;transform-origin:center;animation:twk 2.4s ease-in-out infinite;opacity:0}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
+@media (prefers-reduced-motion:reduce){#tsvg .gpup,#tsvg .geyes,#tsvg .gsmile,#tsvg .grinch,#tsvg .twk{animation:none}}
 </style>
 </head>
 <body>
@@ -812,11 +823,31 @@ function buildTrack(){
     el("rect", { class: "shine", x: x - 140, y: y - 110, width: 26, height: 230, fill: "#FFFFFF", opacity: .6, transform: `rotate(20 ${x} ${y})` }, k);
     [[-38,-34],[40,-24],[26,34],[-50,14],[52,8]].forEach(([a, b], i) => el("path", { class: "spk", style: `animation-delay:${i * .45}s`, d: `M${x + a} ${y + b - 8} V${y + b + 8} M${x + a - 7} ${y + b - 4} L${x + a + 7} ${y + b + 4} M${x + a - 7} ${y + b + 4} L${x + a + 7} ${y + b - 4}`, stroke: "#FFF", "stroke-width": 2.5 }, k));
     const t = el("text", { x, y: y + 14, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 40, "font-weight": 800, fill: "#1E4E70" }, g); t.textContent = "10"; }
-  /* casillero 25 del Grinch: pintado de verde */
-  { const { x, y } = CELLPOS[GRINCH], g = el("g", { class: "grinch" });
-    el("polygon", { points: "691,145 545,157 557,248 697,239", fill: "#5FAE3E", stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, g);
-    el("polygon", { class: "gshine", points: "691,145 545,157 557,248 697,239", fill: "#B6F07A" }, g);
-    const t = el("text", { x, y: y + 13, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 38, "font-weight": 800, fill: "#16330C" }, g); t.textContent = "25"; }
+  /* casillero 25 del Grinch: verde, peludo, con ojos que espían y sonrisa */
+  { const { x, y } = CELLPOS[GRINCH], pts = "691,145 545,157 557,248 697,239", g = el("g", { class: "grinch" });
+    const cp = el("clipPath", { id: "grClip" }); el("polygon", { points: pts }, cp);
+    el("polygon", { points: pts, fill: "#5FAE3E" }, g);
+    const k = el("g", { "clip-path": "url(#grClip)" }, g);
+    /* pelaje: mechones más oscuros */
+    let fur = ""; for (let i = 0; i < 14; i++) { const fx = 540 + i * 12, fy = 150 + (i % 3) * 4; fur += `M${fx} ${fy} q4 12 -2 22 M${fx + 6} ${fy + 82} q4 -12 -2 -20 `; }
+    el("path", { d: fur, stroke: "#3E7D24", "stroke-width": 4, fill: "none", "stroke-linecap": "round" }, k);
+    el("polygon", { class: "gshine", points: pts, fill: "#B6F07A" }, k);
+    /* ojos amarillos que miran y parpadean */
+    const eyes = el("g", { class: "geyes" }, g);
+    [[-34, -26], [-8, -28]].forEach(([dx, dy]) => { el("ellipse", { cx: x + dx, cy: y + dy, rx: 11, ry: 8, fill: "#F2E14C", stroke: "#16330C", "stroke-width": 3 }, eyes);
+      el("circle", { class: "gpup", cx: x + dx + 2, cy: y + dy + 1, r: 3.6, fill: "#C0281E" }, eyes); });
+    el("path", { d: `M${x - 44} ${y - 40} l18 6 M${x + 2} ${y - 42} l-18 6`, stroke: "#16330C", "stroke-width": 4, "stroke-linecap": "round" }, g);
+    /* sonrisa pícara */
+    el("path", { class: "gsmile", d: `M${x + 14} ${y + 26} q22 18 46 -6`, stroke: "#16330C", "stroke-width": 4, fill: "none", "stroke-linecap": "round" }, g);
+    el("polygon", { points: pts, fill: "none", stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, g);
+    const t = el("text", { x: x + 14, y: y + 26, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 36, "font-weight": 800, fill: "#16330C" }, g); t.textContent = "25"; }
+  /* estrella del 21 (la tercera; 6 y 14 ya vienen en el dibujo) */
+  { const { x, y } = CELLPOS[21]; el("path", { d: star(x, y + 2, 46), fill: "#F6B934", stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" });
+    const t = el("text", { x, y: y + 14, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 30, "font-weight": 800, fill: INK }); t.textContent = "21"; }
+  /* destellos sobre las 3 estrellas */
+  [6, 14, 21].forEach((n, i) => { const { x, y } = CELLPOS[n];
+    [[-40,-38,1],[42,-30,.8],[34,36,.7]].forEach(([dx, dy, sc], j) => el("path", { class: "twk", style: `animation-delay:${-(i * .6 + j * .5)}s`,
+      d: `M${x + dx} ${y + dy - 12 * sc} Q${x + dx} ${y + dy} ${x + dx + 12 * sc} ${y + dy} Q${x + dx} ${y + dy} ${x + dx} ${y + dy + 12 * sc} Q${x + dx} ${y + dy} ${x + dx - 12 * sc} ${y + dy} Q${x + dx} ${y + dy} ${x + dx} ${y + dy - 12 * sc}Z`, fill: "#FFFBE0" })); });
 }
 const TOK = {};
 function renderTrack(){
