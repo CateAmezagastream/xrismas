@@ -172,8 +172,8 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 @keyframes inflar{0%,100%{scale:2.2}50%{scale:2.4}}
 .tkw .tkname{left:50%;top:100%;transform:translateX(-50%)}
 .tkname{position:absolute;transform:translate(-50%,6%);font-family:var(--pixel);font-weight:700;font-size:1.2vw;background:var(--panel);color:var(--ink);border:2px solid var(--frame);padding:0 .5vw;white-space:nowrap;z-index:2}
-.banner{position:absolute;left:84.9%;top:41.6%;width:12.5%;height:4%;z-index:1;display:flex;align-items:center;justify-content:center;font:800 1.5vw Poppins,Fredoka,sans-serif;color:#FFF6E6;text-shadow:0 .12vw 0 #2B1A10;white-space:nowrap;overflow:hidden;transform:translateY(-50%) rotate(-4.5deg);pointer-events:none}
-.banner span{display:inline-block;transform-origin:center}
+.banner{position:absolute;left:84.6%;top:41.4%;width:12.4%;height:4%;z-index:1;display:flex;align-items:center;justify-content:flex-start;padding-left:.3vw;font:800 1.5vw Poppins,Fredoka,sans-serif;color:#FFF6E6;text-shadow:0 .12vw 0 #2B1A10;white-space:nowrap;overflow:hidden;transform:translateY(-50%) rotate(-4.5deg);pointer-events:none}
+.banner span{display:inline-block;transform-origin:left center}
 .snowcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .banner .mini{width:3.6vw}
 .banner b{font-family:var(--pixel);font-size:2vw}
@@ -551,7 +551,7 @@ const CLOTH_SW = { orig:"linear-gradient(135deg,#C8102E 50%,#F2C14E 50%)", v:"#6
 function mini(a, extra){
   const d = document.createElement("div"); d.className = "mini" + (extra ? " " + extra : "");
   d.dataset.body = a.cuerpo || "recto"; const pk = a.piel || "1";
-  const L = (n, c) => { if (!n) return null; const i = document.createElement("img"); i.className = "l" + (c ? " " + c : ""); i.alt = ""; i.src = `capas/${n}.png`; d.appendChild(i); return i; };
+  const L = (n, c) => { if (!n) return null; const i = document.createElement("img"); i.className = "l" + (c ? " " + c : ""); i.alt = ""; i.src = `capas/${n}.png?v=3`; d.appendChild(i); return i; };
   const hp = L(a.pelo, "pelol"); if (hp) hp.style.filter = HAIR[a.pelocolor] || "none";
   L("02_base_abajo_piel" + pk, "bot"); L("01_base_arriba_piel" + pk, "top");
   if (a.recorte && typeof a.cara === "string" && a.cara.startsWith("data:image/")) {
@@ -603,7 +603,7 @@ function paintSegs(){ ["bodySeg","skinSeg","hairSeg","clothSeg"].forEach(id => {
 function applyLook(){
   Object.keys(C).forEach(k => {
     const it = C[k].items[sel[k]], img = $(LAYER[k]);
-    if (it[0]) { img.src = `capas/${it[0]}.png`; img.hidden = false; } else img.hidden = true;
+    if (it[0]) { img.src = `capas/${it[0]}.png?v=3`; img.hidden = false; } else img.hidden = true;
     if (k === "acc") $("accw").classList.toggle("neck", it[0] === "40_acc_bufanda");
     const r = document.querySelector(`.slot[data-k="${k}"] b`); if (r) r.textContent = it[1];
   });
@@ -1144,7 +1144,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-1942";
+const BUILD = "b20261128-1945";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
