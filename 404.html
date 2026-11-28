@@ -1052,6 +1052,11 @@ route(); paintAdmin(); loadPlayers(); loadState();
   addEventListener("resize", () => { if (on) size(); }); document.addEventListener("visibilitychange", check); addEventListener("hashchange", () => setTimeout(check, 50));
   setInterval(check, 1000); check();
 })();
+
+/* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
+const BUILD = "b20261128-1911";
+setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
+  const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 </script>
 </body>
 </html>
