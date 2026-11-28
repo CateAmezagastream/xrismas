@@ -243,6 +243,9 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 #tsvg .twk{transform-box:fill-box;transform-origin:center;animation:twk 2.4s ease-in-out infinite;opacity:0}
 @keyframes twk{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
 @media (prefers-reduced-motion:reduce){#tsvg .gpup,#tsvg .geyes,#tsvg .gsmile,#tsvg .grinch,#tsvg .twk{animation:none}}
+#tsvg .metaZ{transform-box:fill-box;transform-origin:center;animation:metaZ 5s ease-in-out infinite}
+@keyframes metaZ{0%,70%,100%{transform:scale(1) rotate(0)}78%{transform:scale(1.22) rotate(-6deg)}86%{transform:scale(1.12) rotate(4deg)}93%{transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){#tsvg .metaZ{animation:none}}
 </style>
 </head>
 <body>
@@ -852,6 +855,8 @@ function buildTrack(){
   /* estrella del 21 (la tercera; 6 y 14 ya vienen en el dibujo) */
   { const { x, y } = CELLPOS[21]; el("path", { d: star(x, y + 2, 46), fill: "#F6B934", stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" });
     const t = el("text", { x, y: y + 14, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 30, "font-weight": 800, fill: INK }); t.textContent = "21"; }
+  /* META: copia de la estrella que hace un zoom cada tanto */
+  el("image", { class: "metaZ", href: "meta.webp", x: 1278, y: 41, width: 182, height: 177 });
   /* destellos sobre las 3 estrellas */
   [6, 14, 21].forEach((n, i) => { const { x, y } = CELLPOS[n];
     [[-40,-38,1],[42,-30,.8],[34,36,.7]].forEach(([dx, dy, sc], j) => el("path", { class: "twk", style: `animation-delay:${-(i * .6 + j * .5)}s`,
