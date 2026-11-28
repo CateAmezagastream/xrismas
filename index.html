@@ -347,6 +347,25 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 #tsvg .zzz text{opacity:0;animation:zzz 2.4s ease-in-out infinite}
 @keyframes zzz{0%{opacity:0;transform:translate(0,10px)}30%,70%{opacity:1}100%{opacity:0;transform:translate(12px,-22px)}}
 @media (prefers-reduced-motion:reduce){#tsvg .santaFx *{animation:none}}
+/* Sala divertida */
+.lobby-qr{position:relative;justify-content:flex-start;gap:1vw;padding-top:2.2vw}
+.qrSign{position:relative;background:#fff;border:.35vw solid var(--ink);border-radius:1vw;padding:.8vw;transform:rotate(-3deg);box-shadow:0 .5vw 0 var(--ink);animation:qrSw 4s ease-in-out infinite;transform-origin:50% -20%}
+@keyframes qrSw{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.qrTape{position:absolute;top:-1.1vw;left:12%;width:22%;height:1.8vw;background:rgba(246,185,52,.85);border:.15vw solid var(--ink);transform:rotate(-8deg)}.qrTape.r{left:auto;right:12%;transform:rotate(8deg)}
+.qrBubble{position:relative;background:#fff;color:var(--ink)!important;text-shadow:none;border:.25vw solid var(--ink);border-radius:1.4vw;padding:.5vw 1vw;font-weight:900;font-size:clamp(1rem,1.6vw,1.7rem)!important;transform:rotate(2deg);animation:bub 2.2s ease-in-out infinite}
+.qrBubble::before{content:"";position:absolute;top:-1vw;left:50%;border:.6vw solid transparent;border-bottom:.9vw solid var(--ink);transform:translateX(-50%)}
+@keyframes bub{0%,100%{transform:rotate(2deg) scale(1)}50%{transform:rotate(-2deg) scale(1.06)}}
+.qrSteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5vw;font-weight:800;font-size:clamp(1rem,1.5vw,1.6rem);text-align:left}
+.rules{display:none}
+.rulecards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.8vw;margin:0 0 1.2vw}
+.rc{background:#FFFBF2;border:.22vw solid var(--ink);border-radius:1vw;box-shadow:0 .3vw 0 var(--ink);padding:.6vw .4vw;text-align:center;display:flex;flex-direction:column;gap:.2vw;animation:rcIn .5s backwards}
+.rc:nth-child(odd){transform:rotate(-1.5deg)}.rc:nth-child(even){transform:rotate(1.5deg)}
+.rc:hover{transform:scale(1.08) rotate(0)}
+.rc b{font-size:clamp(1.4rem,2.6vw,2.8rem);line-height:1}.rc span{font-weight:900;font-size:clamp(.85rem,1.15vw,1.25rem);line-height:1.1}.rc small{font-weight:500;font-size:clamp(.7rem,.95vw,1rem);opacity:.8}
+.rc.gold{background:#FFE9A8}.rc.ice{background:#D6EEFB}.rc.grinch{background:#C7EDA6}
+.rc:nth-child(1) b{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.qrSign,.qrBubble,.rc b{animation:none!important}}
 </style>
 </head>
 <body>
@@ -453,15 +472,22 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 <section class="view proj" id="v-sala" hidden>
   <div class="lobby">
     <div class="lobby-qr">
-      <div id="qr" aria-label="Código QR"></div>
-      <p><b>1.</b> Escaneá el QR</p>
-      <p><b>2.</b> Clave: <span class="key" id="keyShow"></span></p>
-      <p><b>3.</b> Armá tu personaje</p>
+      <div class="qrSign"><span class="qrTape"></span><div id="qr" aria-label="Código QR"></div><span class="qrTape r"></span></div>
+      <p class="qrBubble">¡Escaneame,<br>no seas Grinch!</p>
+      <ol class="qrSteps"><li>📱 Escaneá</li><li>🔑 Clave <span class="key" id="keyShow"></span></li><li>🤳 Selfie y a vestirte</li></ol>
     </div>
     <div>
       <h2>Sala de espera</h2>
       <p class="lobby-count" id="lobbyCount" aria-live="polite">Esperando jugadores…</p>
-      <p class="rules">Para ganar: juntá las <b>3 ⭐ estrellas</b> (casilleros 6, 14 y 21) y llegá <b>justo</b> a la meta. Los bastones te suben, las flechas te bajan, el hielo del 10 te hace perder un turno y el Grinch del 25 te roba una estrella. En los 🎁 te toca una prueba.</p>
+      <div class="rulecards">
+        <div class="rc gold"><b>⭐⭐⭐</b><span>Juntá las 3 estrellas</span><small>6 · 14 · 21</small></div>
+        <div class="rc"><b>🏁</b><span>Llegá a la meta</span><small>con el número justo</small></div>
+        <div class="rc"><b>🪜</b><span>Escalera</span><small>¡subís!</small></div>
+        <div class="rc"><b>⤵️</b><span>Flecha</span><small>¡bajás! sorry</small></div>
+        <div class="rc ice"><b>🧊</b><span>Hielo · 10</span><small>te congelás un turno</small></div>
+        <div class="rc grinch"><b>😈</b><span>Grinch · 25</span><small>te roba una estrella</small></div>
+        <div class="rc"><b>🎁</b><span>Regalo</span><small>prueba sorpresa</small></div>
+      </div>
       <div class="lobby-grid" id="lobbyGrid"></div>
       <button class="btn main big" id="start" type="button" disabled>¡Empezar el juego!</button>
       <div class="admin" id="adminLogin">
@@ -1121,7 +1147,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-1934";
+const BUILD = "b20261128-1936";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
