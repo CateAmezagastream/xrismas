@@ -172,7 +172,8 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 @keyframes inflar{0%,100%{scale:2.2}50%{scale:2.4}}
 .tkw .tkname{left:50%;top:100%;transform:translateX(-50%)}
 .tkname{position:absolute;transform:translate(-50%,6%);font-family:var(--pixel);font-weight:700;font-size:1.2vw;background:var(--panel);color:var(--ink);border:2px solid var(--frame);padding:0 .5vw;white-space:nowrap;z-index:2}
-.banner{position:absolute;left:11.5%;top:74%;z-index:1;display:block;font:800 1.15vw Poppins,Fredoka,sans-serif;color:#FFF6E6;background:#8A5A3C;border:.25vw solid #2B1A10;border-radius:.4vw;padding:.5vw .9vw;transform:rotate(-5deg);box-shadow:inset 0 -.3vw 0 #6B4428}.banner::after{content:"";position:absolute;left:50%;top:100%;width:.7vw;height:3.2vw;margin-left:-.35vw;background:#6B4428;border:.2vw solid #2B1A10;border-top:0;z-index:-1}.banner::before{content:"";position:absolute;left:25%;right:25%;top:calc(100% + 2.4vw);height:1.4vw;background:#FFF8EC;border-radius:50% 50% 40% 40%;border:.15vw solid #2B1A10;box-shadow:0 .15vw 0 rgba(0,0,0,.15);z-index:1}
+.banner{position:absolute;left:83.2%;top:39.5%;width:15.2%;z-index:1;display:flex;align-items:center;gap:.5vw;font:800 1.15vw Poppins,Fredoka,sans-serif;color:#FFF6E6;text-shadow:0 .12vw 0 #2B1A10;transform:rotate(-1.5deg);pointer-events:none}
+.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .banner .mini{width:3.6vw}
 .banner b{font-family:var(--pixel);font-size:2vw}
 .bigdie{position:absolute;right:2%;top:3%;width:8vw;height:8vw;display:grid;place-items:center;font-family:var(--pixel);font-size:5vw;font-weight:700;
@@ -347,6 +348,7 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 <section class="view boardwrap" id="v-tablero" hidden>
   <div class="track" id="track">
     <svg id="tsvg" viewBox="-320 -150 1920 1080" aria-hidden="true"></svg>
+    <canvas class="snow" id="snow" aria-hidden="true"></canvas>
     <div id="tlayer"></div>
     <div class="banner" id="banner" hidden></div>
     <div class="bigdie" id="bigdie" hidden>?</div>
@@ -757,15 +759,12 @@ function buildTrack(){
   const svg = $("tsvg"); if (CELLPOS) return;
   const NS = "http://www.w3.org/2000/svg", INK = "#1E1E1E";
   const el = (t, a, parent) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (parent || svg).appendChild(e); return e; };
-  el("image", { href: "tablero.jpg", x: -320, y: -150, width: 1920, height: 1080, preserveAspectRatio: "none" });
-  const P = [[127,800],[246,804],[365,807],[485,809],[610,808],[746,808],[870,795],[981,783],[1083,756],[1189,705],[1247,614],[1170,541],[1039,526],[897,541],[758,546],[618,546],[478,549],[342,529],[202,493],[123,413],[185,320],[297,280],[415,255],[536,239],[659,226],[788,222],[918,224],[1047,226],[1177,217],[1313,171]];
-  CELLPOS = { 0: { x: -1, y: 817 } }; P.forEach(([x, y], i) => CELLPOS[i + 1] = { x, y });
+  el("image", { href: "tablero.webp", x: -320, y: -211, width: 1920, height: 1202, preserveAspectRatio: "none" });
+  const P = [[9,859],[146,863],[282,866],[420,865],[566,863],[722,859],[865,853],[986,838],[1109,804],[1228,746],[1298,645],[1209,561],[1054,540],[893,555],[735,564],[575,564],[410,568],[254,549],[95,502],[3,413],[76,307],[203,258],[341,231],[479,213],[621,198],[770,192],[919,195],[1067,201],[1214,186],[1370,138]];
+  CELLPOS = { 0: { x: -136, y: 853 } }; P.forEach(([x, y], i) => CELLPOS[i + 1] = { x, y });
   const star = (x, y, r) => { let d = ""; for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .48 : r, an = -Math.PI / 2 + i * Math.PI / 5; d += (i ? "L" : "M") + (x + rr * Math.cos(an)).toFixed(1) + " " + (y + rr * Math.sin(an)).toFixed(1); } return d + "Z"; };
   const badge = (n, draw) => { const { x, y } = CELLPOS[n], g = el("g", { transform: `translate(${x + 40} ${y - 42})` });
     el("circle", { r: 24, fill: "#FFF8EC", stroke: INK, "stroke-width": 4 }, g); draw(g); };
-  /* estrella que falta en el 21 */
-  { const { x, y } = CELLPOS[21]; el("path", { d: star(x, y + 2, 42), fill: "#F6C445", stroke: INK, "stroke-width": 4, "stroke-linejoin": "round", opacity: .92 });
-    const t = el("text", { x, y: y + 13, "text-anchor": "middle", "font-family": "Poppins, sans-serif", "font-size": 32, "font-weight": 700, fill: INK }); t.textContent = "21"; }
   /* pruebas: regalito */
   TESTS.forEach(n => badge(n, g => { el("rect", { x: -12, y: -6, width: 24, height: 18, fill: "#E0483B", stroke: INK, "stroke-width": 3 }, g);
     el("rect", { x: -14, y: -12, width: 28, height: 7, fill: "#E0483B", stroke: INK, "stroke-width": 3 }, g); el("path", { d: "M0 -12 V12", stroke: "#F6C445", "stroke-width": 4 }, g); }));
@@ -868,6 +867,28 @@ $("gateForm").addEventListener("submit", e => {
   else { $("gateErr").textContent = "Esa no es la clave. Pedísela a quien organiza."; $("clave").select(); }
 });
 route(); paintAdmin(); loadPlayers(); loadState();
+
+/* ---------- Nieve (canvas, loop infinito, ~2 KB) ---------- */
+(function(){
+  const cv = $("snow"), cx = cv.getContext("2d"), N = 140; let W = 0, H = 0, F = [], last = 0, on = false;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function size(){ const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+  function flake(y){ const z = Math.random(); return { x: Math.random() * W, y: y ?? Math.random() * H, r: (1.4 + z * 3.2) * (W / 1600), v: 18 + z * 55, s: Math.random() * 6.28, a: .45 + z * .5 }; }
+  function tick(t){
+    if (!on) return; const dt = Math.min((t - last) / 1000, .05); last = t;
+    if (cv.width === 0 || Math.abs(cv.getBoundingClientRect().width - W) > 2) { size(); F = Array.from({ length: N }, () => flake()); }
+    cx.clearRect(0, 0, W, H); cx.fillStyle = "#fff";
+    for (const f of F) {
+      f.y += f.v * dt * (H / 700); f.s += dt; f.x += Math.sin(f.s) * .3 + 8 * dt;
+      if (f.y > H + 5) Object.assign(f, flake(-5)); if (f.x > W + 5) f.x = -5;
+      cx.globalAlpha = f.a; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  function check(){ const want = view === "tablero" && !document.hidden; if (want && !on) { on = true; last = performance.now(); requestAnimationFrame(tick); } else if (!want) on = false; }
+  document.addEventListener("visibilitychange", check); addEventListener("hashchange", () => setTimeout(check, 50)); addEventListener("resize", () => { W = 0; });
+  setInterval(check, 1000); check();
+})();
 </script>
 </body>
 </html>
