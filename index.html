@@ -336,7 +336,7 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 #tsvg .porro{opacity:0;animation:porro 26s ease-in-out infinite}
 @keyframes porro{0%,3%{opacity:0}6%,34%{opacity:1}38%,100%{opacity:0}}
 #tsvg .brasa{animation:brasa 1.8s ease-in-out infinite}
-@keyframes brasa{0%,100%{fill:#FF7A1A;r:5.5px}50%{fill:#FFD23A;r:7px}}
+@keyframes brasa{0%,100%{fill:#FF6A12;opacity:.85}50%{fill:#FFD23A;opacity:1}}
 #tsvg .humo{transform-box:fill-box;transform-origin:center;opacity:0;animation:humo 3.6s ease-out infinite}
 @keyframes humo{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.85}100%{opacity:0;transform:translate(30px,-130px) scale(2.2)}}
 #tsvg .vino{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:vino 26s ease-in-out infinite}
@@ -963,11 +963,12 @@ function buildTrack(){
   /* Santa: porro y trago de vino cada tanto; Zzz si se aburre */
   { const sg = el("g", { class: "santaFx" });
     const j = el("g", { class: "porro" }, sg);
-    el("path", { d: "M100 676 L156 694", stroke: "#2B2420", "stroke-width": 11, "stroke-linecap": "round" }, j);
-    el("path", { d: "M100 676 L156 694", stroke: "#FFF8EC", "stroke-width": 7, "stroke-linecap": "round" }, j);
-    el("path", { d: "M100 676 L110 679", stroke: "#B98A55", "stroke-width": 7, "stroke-linecap": "round" }, j);
-    el("circle", { class: "brasa", cx: 158, cy: 695, r: 5.5, fill: "#FF7A1A" }, j);
-    [0, 1, 2, 3].forEach(i => el("circle", { class: "humo", style: `animation-delay:${i * .9}s`, cx: 162, cy: 686, r: 14 + i * 3, fill: "#F4F4F4", stroke: "#B9B9B9", "stroke-width": 2.5 }, j));
+    /* porro: cono marcado (fino en la boca, ancho en la punta), papel arrugado, ceniza y brasa */
+    el("path", { d: "M98 674 Q133 674 166 677 Q174 690 170 703 Q134 690 99 678 Q95 676 98 674Z", fill: "#FFFDF4", stroke: "#2B2420", "stroke-width": 3.5, "stroke-linejoin": "round" }, j);
+    el("path", { d: "M115 677 Q118 680 117 683 M131 678 Q135 683 133 688 M148 679 Q153 686 150 694", stroke: "#CFC2A8", "stroke-width": 2.2, fill: "none", "stroke-linecap": "round" }, j);
+    el("ellipse", { cx: 169, cy: 690, rx: 6, ry: 13.5, transform: "rotate(12 169 690)", fill: "#9A9184", stroke: "#2B2420", "stroke-width": 3 }, j);
+    el("ellipse", { class: "brasa", cx: 172, cy: 690, rx: 4, ry: 10, transform: "rotate(12 172 690)", fill: "#FF6A12" }, j);
+    [0, 1, 2, 3].forEach(i => el("circle", { class: "humo", style: `animation-delay:${i * .9}s`, cx: 178, cy: 682, r: 14 + i * 3, fill: "#F4F4F4", stroke: "#B9B9B9", "stroke-width": 2.5 }, j));
     const w = el("g", { class: "vino" }, sg);
     const cp = el("clipPath", { id: "copaClip" }, w); el("path", { d: "M106 628 Q104 668 128 672 Q152 668 150 628Z" }, cp);
     el("path", { d: "M106 628 Q104 668 128 672 Q152 668 150 628Z", fill: "rgba(255,255,255,.55)", stroke: "#2B2420", "stroke-width": 4, "stroke-linejoin": "round" }, w);
@@ -1120,7 +1121,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-1931";
+const BUILD = "b20261128-1934";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
