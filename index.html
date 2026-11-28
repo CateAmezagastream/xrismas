@@ -376,6 +376,8 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 @media (prefers-reduced-motion:reduce){#tsvg .guante{animation:none}}
 .ultima{position:absolute;left:50%;top:21%;transform:translateX(-50%);z-index:5;font:900 2.6vw Poppins,sans-serif;color:#fff;background:var(--frame);border:.3vw solid var(--ink);border-radius:999px;padding:.3vw 1.6vw;box-shadow:0 .4vw 0 var(--ink);animation:ult 1.2s ease-in-out infinite;pointer-events:none}
 @keyframes ult{50%{transform:translateX(-50%) scale(1.08) rotate(-2deg)}}
+.rc.gold b{font-size:clamp(.9rem,1.5vw,1.6rem);letter-spacing:-.15em;white-space:nowrap}
+.rc{overflow:hidden;min-width:0}
 </style>
 </head>
 <body>
@@ -1155,7 +1157,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-2000";
+const BUILD = "b20261128-2006";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
