@@ -206,6 +206,7 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 .gQR{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .gQR #qr2{background:#fff;padding:10px;line-height:0}.gQR #qr2 img,.gQR #qr2 canvas{width:min(60vw,260px)!important;height:auto!important}
 .gKey{margin:0;background:var(--gold);color:var(--ink);font:800 1.1rem Poppins,sans-serif;padding:6px 14px;border:3px solid var(--ink);border-radius:10px}
+.replay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;font-size:clamp(1.2rem,2.4vw,2.4rem)!important;padding:1.2vw 2.4vw!important;border:.35vw solid var(--ink)!important;border-radius:1.4vw!important;box-shadow:0 .6vw 0 var(--ink)!important;animation:bub 2.2s ease-in-out infinite}
 .navm{display:none}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){.navm{display:block}}
 .navm{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:70;font-family:Poppins,sans-serif}
@@ -561,6 +562,7 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
     <div class="bigdie" id="bigdie" hidden><b class="q">?</b></div>
     <div class="ov" id="ov" hidden><div class="ov-card"><div id="ov-fig"></div><div><h3 id="ov-t"></h3><p id="ov-p"></p></div></div></div>
     <button class="back" id="toLobby" type="button">Volver a la sala</button>
+    <button class="btn main big replay" id="replay" type="button" hidden>🔄 ¡Otra partida! Volver a la sala</button>
   </div>
 </section>
 
@@ -961,6 +963,7 @@ $("start").addEventListener("click", async () => {
   const prev = state; state = data; onState(prev); location.hash = "#tablero"; confetti(120);
 });
 $("toLobby").onclick = () => { location.hash = "#sala"; };
+$("replay").onclick = () => { $("replay").hidden = true; location.hash = "#sala"; };
 
 /* ---------- Tablero (proyector) ---------- */
 const ROAD = "M60 800 C 420 830, 860 840, 1160 770 C 1470 690, 1500 470, 1220 430 C 940 390, 760 520, 520 470 C 250 415, 170 230, 360 120 C 600 -10, 1000 40, 1280 50 C 1420 55, 1490 50, 1540 45";
@@ -1119,6 +1122,7 @@ async function playMove(m){
   if (m.skipped && m.skipped.length) { const ns = m.skipped.map(id => (byId(id) || {}).nombre || "").join(", "); await show("☃️ Turno perdido", `${ns} sigue congelado y pierde este turno.`, 3000); }
   if (m.timeup && m.winner) { const w = byId(m.winner), wn = w ? w.nombre : ""; confetti(180); card(w, `⏰ ¡Tiempo! Ganó ${wn}`, `Se terminó la última ronda. ${wn} tiene más estrellas (o va más adelante). ¡A jugar otra!`); await wait(9000); }
   if (m.kind === "win") { confetti(180); card(p, `¡${nm} ganó!`, "Juntó las 3 estrellas y llegó a la meta. ¡Campeón o campeona de la Xrismas Party!"); await wait(9000); }
+  if (m.winner || m.kind === "win") { $("ov").hidden = true; $("replay").hidden = false; }
   anim = null; dz.hidden = true; renderTrack();
 }
 
@@ -1200,7 +1204,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-1910";
+const BUILD = "b20261129-1920";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
