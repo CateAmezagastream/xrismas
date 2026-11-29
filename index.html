@@ -861,7 +861,7 @@ const OBJ = { 6: "campana", 14: "estrella", 21: "galleta" };
 const OBJ_ICON = { campana: "⭐", estrella: "⭐", galleta: "⭐" };
 const OBJ_NAME = { campana: "una estrella", estrella: "una estrella", galleta: "una estrella" };
 const POZO = 10, GRINCH = 25;
-const objsOf = id => (state.obj && state.obj[id]) || [];
+const objsOf = id => { const o = (state.obj && state.obj[id]) || []; return anim && anim.id === id && anim.hide ? o.filter(x => !anim.hide.includes(x)) : o; };
 const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🔎 Encontrá a Manji en esta imagen. ¡Tenés 10 segundos!","🔍 Zoom extremo: adiviná qué objeto navideño es antes de que se aleje.","🔎 Encontrá a Rocha en esta imagen. ¡Tenés 10 segundos!","🔎 Encontrá a Carla en esta imagen. ¡Tenés 10 segundos!","🔎 Encontrá a Agus en esta imagen. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná la peli navideña: mirá la imagen y decí cuál es.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!"];
 const PRUEBA_IMG = { 2: "pruebas/wally-manji.jpg", 4: "pruebas/wally-rocha.jpg", 5: "pruebas/wally-carla.jpg", 6: "pruebas/wally-agus.jpg", 11: "video/grinch.mp4" };
 const TRIVIA = [["¿De qué color era originalmente el traje de Papá Noel antes de la publicidad de Coca-Cola?","Verde"],["¿Cuántos renos tiene Papá Noel (sin contar a Rudolph)?","8"],["¿En qué país nació la tradición del árbol de Navidad?","Alemania"],["¿Cómo se llama el muñeco de nieve de Frozen?","Olaf"],["¿Qué se esconde en la rosca de Reyes?","Un muñequito (el niño Jesús) o un haba"],["¿Cómo se llama el reno de nariz roja?","Rudolph"],["¿En qué ciudad vive Kevin en «Mi pobre angelito 2»… perdido?","Nueva York"],["¿Qué fruta seca no puede faltar en el pan dulce?","Las pasas"],["¿Cuál es el nombre de Papá Noel en Italia?","Babbo Natale"],["¿Qué animal acompaña al Grinch?","Su perro Max"]];
@@ -1093,7 +1093,7 @@ function onState(prev){
 }
 async function playMove(m){
   const p = byId(m.id), nm = p ? p.nombre : "", dz = $("bigdie");
-  anim = { id: m.id, cell: m.from }; renderTrack();
+  anim = { id: m.id, cell: m.from, hide: (m.got || []).slice() }; renderTrack();
   dz.hidden = false; dz.classList.add("rolling");
   for (let i = 0; i < 9; i++) { setDie(dz, 1 + Math.floor(Math.random() * 6)); await wait(90); }
   dz.classList.remove("rolling"); setDie(dz, m.d); dz.classList.add("landed"); setTimeout(() => dz.classList.remove("landed"), 600);
@@ -1102,6 +1102,7 @@ async function playMove(m){
   if (m.bounce) for (let c = peak - 1; c >= m.mid; c--) { anim.cell = c; hopCell = c; renderTrack(); await wait(230); }
   hopCell = 0; renderTrack();
   const show = async (title, text, ms, conf) => { card(p, title, text); if (conf) confetti(conf); await wait(ms); $("ov").hidden = true; };
+  anim.hide = null; renderTrack();
   if (m.got && m.got.length) await show("¡Estrella conseguida!", `${nm} consiguió ${m.got.map(o => OBJ_ICON[o] + " " + OBJ_NAME[o]).join(" y ")}.`, 3000, 50);
   if (m.kind === "up") await show("¡Escalera!", `${nm} sube de la ${m.mid} a la ${m.to}.`, 3000, 40);
   if (m.kind === "down") await show("¡Al calabozo!", `${nm} baja de la ${m.mid} a la ${m.to}.`, 3000);
@@ -1198,7 +1199,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-1850";
+const BUILD = "b20261129-1900";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
