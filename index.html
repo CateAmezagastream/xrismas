@@ -1111,7 +1111,7 @@ async function playMove(m){
 let view = "crear";
 function route(){
   const h = location.hash.replace("#", "") || location.pathname.split("/").filter(Boolean).pop();
-  view = ["crear", "jugar", "sala", "tablero"].includes(h) ? h : (myId() ? "jugar" : "crear");
+  view = ["crear", "jugar", "sala", "tablero"].includes(h) ? h : (myId() ? "jugar" : "sala");
   ["crear", "jugar", "sala", "tablero"].forEach(v => $("v-" + v).hidden = v !== view);
   document.body.classList.toggle("anim", view === "sala");
   if (view === "tablero") { shownSeq = state.started ? (state.seq || 0) : null; renderTrack(); }
@@ -1181,7 +1181,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-1720";
+const BUILD = "b20261129-1730";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
