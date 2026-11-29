@@ -201,7 +201,11 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 .gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg);
   background-image:radial-gradient(rgba(255,255,255,.14) 1.5px,transparent 2px);background-size:26px 26px;padding:16px}
 .gate .card{width:min(460px,100%);text-align:center}
-.gate{overflow:hidden}
+.gate{overflow:auto;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:center;gap:40px}
+.gate[hidden]{display:none!important}
+.gQR{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.gQR #qr2{background:#fff;padding:10px;line-height:0}.gQR #qr2 img,.gQR #qr2 canvas{width:min(60vw,260px)!important;height:auto!important}
+.gKey{margin:0;background:var(--gold);color:var(--ink);font:800 1.1rem Poppins,sans-serif;padding:6px 14px;border:3px solid var(--ink);border-radius:10px}
 .navm{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:70;font-family:Poppins,sans-serif}
 .navb{width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);background:var(--gold);color:var(--ink);font-size:22px;font-weight:900;box-shadow:0 4px 0 var(--ink);cursor:pointer}
 .navl{position:absolute;bottom:56px;left:0;display:flex;flex-direction:column;gap:4px;background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:8px;box-shadow:0 5px 0 var(--ink);min-width:170px}
@@ -418,6 +422,7 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
     <button class="btn main big gBtn" type="submit">¡Entrar a la fiesta!</button>
     <p class="msg" id="gateErr" aria-live="polite"></p>
   </form>
+  <aside class="gQR"><p class="qrBubble">¡Escaneame con el celu!</p><div class="qrSign"><span class="qrTape"></span><div id="qr2" aria-label="Código QR para unirse"></div><span class="qrTape r"></span></div><p class="qrUrl" id="qrUrl2"></p><p class="gKey">Clave: <b id="keyShow2"></b></p></aside>
 </div>
 
 <!-- CELULAR: CREAR -->
@@ -1130,6 +1135,8 @@ window.addEventListener("hashchange", route);
 /* ---------- Portada y QR ---------- */
 $("keyShow").textContent = CLAVE;
 const joinUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "#crear"; $("qrUrl").textContent = joinUrl.replace(/^https?:\/\//, "");
+$("qrUrl2").textContent = $("qrUrl").textContent; $("keyShow2").textContent = CLAVE;
+try { if (window.QRCode) new QRCode($("qr2"), { text: joinUrl, width: 320, height: 320, colorDark: "#1F3B2C", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
 try { if (window.QRCode) new QRCode($("qr"), { text: joinUrl, width: 320, height: 320, colorDark: "#1F3B2C", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M }); else $("qr").textContent = location.origin; } catch (e) {}
 if (ls.get("xrismas-ok") === CLAVE && location.hash) $("gate").hidden = true; else { if (ls.get("xrismas-ok") === CLAVE) $("clave").value = CLAVE; $("clave").focus(); }
 $("navb").onclick = () => { const l = $("navl"); l.hidden = !l.hidden; $("navb").setAttribute("aria-expanded", String(!l.hidden)); };
@@ -1189,7 +1196,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-1815";
+const BUILD = "b20261129-1830";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
