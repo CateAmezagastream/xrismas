@@ -401,7 +401,12 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 .rc.gold b{font-size:clamp(.9rem,1.5vw,1.6rem);letter-spacing:-.15em;white-space:nowrap}
 .rc{overflow:hidden;min-width:0}
 .wally{position:absolute;inset:3%;z-index:20;background:var(--panel);border:.4vw solid var(--ink);border-radius:1.4vw;box-shadow:0 .6vw 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vw;padding:1vw}
-.wally img,.wally video{max-width:100%;max-height:80%;object-fit:contain;border-radius:.6vw}
+.wrow{display:flex;gap:1.2vw;align-items:center;justify-content:center;max-height:82%;width:100%}
+.wrow>img{max-width:80%;max-height:100%;object-fit:contain;border-radius:.6vw;border:.3vw solid var(--ink)}
+.wref{margin:0;display:flex;flex-direction:column;align-items:center;gap:.4vw;background:#fff;border:.3vw solid var(--ink);border-radius:1vw;padding:.8vw;transform:rotate(2deg)}
+.wref figcaption{font:900 1.4vw Poppins,sans-serif;color:var(--frame)}
+.wref img{width:12vw;max-height:30vh;object-fit:contain}
+.wally video{max-width:100%;max-height:80%;object-fit:contain;border-radius:.6vw}
 .wally p{margin:0;font:800 1.6vw Poppins,sans-serif;color:var(--ink)}
 .wally .wt.below{position:static;font-size:4.5vw;animation:none}
 .wally .wt{position:absolute;top:1vw;right:1.4vw;font:900 5vw Poppins,sans-serif;color:var(--frame);-webkit-text-stroke:.2vw var(--ink);animation:wt 1s ease-in-out infinite}
@@ -863,8 +868,8 @@ const OBJ_ICON = { campana: "⭐", estrella: "⭐", galleta: "⭐" };
 const OBJ_NAME = { campana: "una estrella", estrella: "una estrella", galleta: "una estrella" };
 const POZO = 10, GRINCH = 25;
 const objsOf = id => { const o = (state.obj && state.obj[id]) || []; return anim && anim.id === id && anim.hide ? o.filter(x => !anim.hide.includes(x)) : o; };
-const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🔎 Encontrá a Manji en esta imagen. ¡Tenés 10 segundos!","🔍 Zoom extremo: adiviná qué objeto navideño es antes de que se aleje.","🔎 Encontrá a Rocha en esta imagen. ¡Tenés 10 segundos!","🔎 Encontrá a Carla en esta imagen. ¡Tenés 10 segundos!","🔎 Encontrá a Agus en esta imagen. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná la peli navideña: mirá la imagen y decí cuál es.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!"];
-const PRUEBA_IMG = { 2: "pruebas/wally-manji.jpg", 4: "pruebas/wally-rocha.jpg", 5: "pruebas/wally-carla.jpg", 6: "pruebas/wally-agus.jpg", 11: "video/grinch.mp4" };
+const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🔎 Encontrá a Manji en esta imagen. ¡Tenés 10 segundos!","🔍 Zoom extremo: adiviná qué objeto navideño es antes de que se aleje.","🔎 Encontrá a Rocha en esta imagen. ¡Tenés 10 segundos!","🔎 Encontrá a Carla en esta imagen. ¡Tenés 10 segundos!","🔎 Encontrá a Agus en esta imagen. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná la peli navideña: mirá la imagen y decí cuál es.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!","🔎 Encontrá a Belu en esta imagen. ¡Tenés 10 segundos!","🔎 Encontrá a Cate en esta imagen. ¡Tenés 10 segundos!"];
+const PRUEBA_IMG = { 2: "pruebas/wally-manji.jpg", 4: "pruebas/wally-rocha.jpg", 5: "pruebas/wally-carla.jpg", 6: "pruebas/wally-agus.jpg", 11: "video/grinch.mp4", 12: "pruebas/wally-belu.jpg", 13: "pruebas/wally-cate.jpg" };
 const TRIVIA = [["¿De qué color era originalmente el traje de Papá Noel antes de la publicidad de Coca-Cola?","Verde"],["¿Cuántos renos tiene Papá Noel (sin contar a Rudolph)?","8"],["¿En qué país nació la tradición del árbol de Navidad?","Alemania"],["¿Cómo se llama el muñeco de nieve de Frozen?","Olaf"],["¿Qué se esconde en la rosca de Reyes?","Un muñequito (el niño Jesús) o un haba"],["¿Cómo se llama el reno de nariz roja?","Rudolph"],["¿En qué ciudad vive Kevin en «Mi pobre angelito 2»… perdido?","Nueva York"],["¿Qué fruta seca no puede faltar en el pan dulce?","Las pasas"],["¿Cuál es el nombre de Papá Noel en Italia?","Babbo Natale"],["¿Qué animal acompaña al Grinch?","Su perro Max"]];
 const myId = () => ls.get("xrismas-yo");
 const curId = () => state.started && state.order && state.order.length ? state.order[state.turn % state.order.length] : null;
@@ -1203,7 +1208,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-1950";
+const BUILD = "b20261129-2010";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1217,8 +1222,8 @@ function setDie(el, v){ el.innerHTML = ""; if (!PIPS[v]) { const q = document.cr
 async function wally(src, txt){
   const w = document.createElement("div"); w.className = "wally";
   const isVid = /\.mp4$/i.test(src);
-  w.innerHTML = `${isVid ? `<video autoplay muted playsinline></video>` : `<img alt="">`}<b class="wt">10</b><p></p>`; w.querySelector("p").textContent = txt;
-  const im = w.querySelector(isVid ? "video" : "img"); im.src = src; im.onerror = () => { w.querySelector("p").textContent = txt + " (falta " + src + ")"; };
+  w.innerHTML = `${isVid ? `<video autoplay muted playsinline></video>` : `<div class="wrow"><img alt=""><figure class="wref"><figcaption>Buscá a:</figcaption><img alt="" class="refimg"></figure></div>`}<b class="wt">10</b><p></p>`; w.querySelector("p").textContent = txt;
+  const im = w.querySelector(isVid ? "video" : ".wrow > img"); if (!isVid) w.querySelector(".refimg").src = src.replace("wally-", "ref-").replace(/\.jpg$/, ".png"); im.src = src; im.onerror = () => { w.querySelector("p").textContent = txt + " (falta " + src + ")"; };
   if (isVid) im.play().catch(() => {});
   $("track").appendChild(w);
   const wt = w.querySelector(".wt");
