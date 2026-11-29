@@ -868,8 +868,8 @@ const OBJ_ICON = { campana: "⭐", estrella: "⭐", galleta: "⭐" };
 const OBJ_NAME = { campana: "una estrella", estrella: "una estrella", galleta: "una estrella" };
 const POZO = 10, GRINCH = 25;
 const objsOf = id => { const o = (state.obj && state.obj[id]) || []; return anim && anim.id === id && anim.hide ? o.filter(x => !anim.hide.includes(x)) : o; };
-const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🔎 Encontrá a Manji en esta imagen. ¡Tenés 10 segundos!","🔍 Zoom extremo: adiviná qué objeto navideño es antes de que se aleje.","🔎 Encontrá a Rocha en esta imagen. ¡Tenés 10 segundos!","🔎 Encontrá a Carla en esta imagen. ¡Tenés 10 segundos!","🔎 Encontrá a Agus en esta imagen. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná la peli navideña: mirá la imagen y decí cuál es.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!","🔎 Encontrá a Belu en esta imagen. ¡Tenés 10 segundos!","🔎 Encontrá a Cate en esta imagen. ¡Tenés 10 segundos!"];
-const PRUEBA_IMG = { 2: "pruebas/wally-manji.jpg", 4: "pruebas/wally-rocha.jpg", 5: "pruebas/wally-carla.jpg", 6: "pruebas/wally-agus.jpg", 11: "video/grinch.mp4", 12: "pruebas/wally-belu.jpg", 13: "pruebas/wally-cate.jpg" };
+const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🌿 ¡Buscá el cogollo escondido! ¡Tenés 10 segundos!","🔍 Zoom extremo: adiviná qué objeto navideño es antes de que se aleje.","🦺 Encontrá al guardia del chaleco amarillo. ¡Tenés 10 segundos!","🌿 ¡Buscá el cogollo escondido! ¡Tenés 10 segundos!","🦺 Encontrá al guardia del chaleco amarillo. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná la peli navideña: mirá la imagen y decí cuál es.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!","🌿 ¡Buscá el cogollo escondido! ¡Tenés 10 segundos!","🦺 Encontrá al guardia del chaleco amarillo. ¡Tenés 10 segundos!"];
+const PRUEBA_IMG = { 2: "pruebas/collage-1.jpg", 4: "pruebas/collage-2.jpg", 5: "pruebas/collage-1.jpg", 6: "pruebas/collage-2.jpg", 11: "video/grinch.mp4", 12: "pruebas/collage-1.jpg", 13: "pruebas/collage-2.jpg" };
 const TRIVIA = [["¿De qué color era originalmente el traje de Papá Noel antes de la publicidad de Coca-Cola?","Verde"],["¿Cuántos renos tiene Papá Noel (sin contar a Rudolph)?","8"],["¿En qué país nació la tradición del árbol de Navidad?","Alemania"],["¿Cómo se llama el muñeco de nieve de Frozen?","Olaf"],["¿Qué se esconde en la rosca de Reyes?","Un muñequito (el niño Jesús) o un haba"],["¿Cómo se llama el reno de nariz roja?","Rudolph"],["¿En qué ciudad vive Kevin en «Mi pobre angelito 2»… perdido?","Nueva York"],["¿Qué fruta seca no puede faltar en el pan dulce?","Las pasas"],["¿Cuál es el nombre de Papá Noel en Italia?","Babbo Natale"],["¿Qué animal acompaña al Grinch?","Su perro Max"]];
 const myId = () => ls.get("xrismas-yo");
 const curId = () => state.started && state.order && state.order.length ? state.order[state.turn % state.order.length] : null;
@@ -1208,7 +1208,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-2010";
+const BUILD = "b20261129-2100";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1223,7 +1223,7 @@ async function wally(src, txt){
   const w = document.createElement("div"); w.className = "wally";
   const isVid = /\.mp4$/i.test(src);
   w.innerHTML = `${isVid ? `<video autoplay muted playsinline></video>` : `<div class="wrow"><img alt=""><figure class="wref"><figcaption>Buscá a:</figcaption><img alt="" class="refimg"></figure></div>`}<b class="wt">10</b><p></p>`; w.querySelector("p").textContent = txt;
-  const im = w.querySelector(isVid ? "video" : ".wrow > img"); if (!isVid) w.querySelector(".refimg").src = src.replace("wally-", "ref-").replace(/\.jpg$/, ".png"); im.src = src; im.onerror = () => { w.querySelector("p").textContent = txt + " (falta " + src + ")"; };
+  const im = w.querySelector(isVid ? "video" : ".wrow > img"); if (!isVid) { const rf = w.querySelector(".wref"); if (/wally-/.test(src)) w.querySelector(".refimg").src = src.replace("wally-", "ref-").replace(/\.jpg$/, ".png"); else rf.remove(); } im.src = src; im.onerror = () => { w.querySelector("p").textContent = txt + " (falta " + src + ")"; };
   if (isVid) im.play().catch(() => {});
   $("track").appendChild(w);
   const wt = w.querySelector(".wt");
