@@ -382,6 +382,7 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 .wally{position:absolute;inset:3%;z-index:20;background:var(--panel);border:.4vw solid var(--ink);border-radius:1.4vw;box-shadow:0 .6vw 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vw;padding:1vw}
 .wally img,.wally video{max-width:100%;max-height:80%;object-fit:contain;border-radius:.6vw}
 .wally p{margin:0;font:800 1.6vw Poppins,sans-serif;color:var(--ink)}
+.wally .wt.below{position:static;font-size:4.5vw;animation:none}
 .wally .wt{position:absolute;top:1vw;right:1.4vw;font:900 5vw Poppins,sans-serif;color:var(--frame);-webkit-text-stroke:.2vw var(--ink);animation:wt 1s ease-in-out infinite}
 @keyframes wt{50%{transform:scale(1.2)}}
 </style>
@@ -1167,7 +1168,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-1600";
+const BUILD = "b20261129-1645";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1181,12 +1182,14 @@ function setDie(el, v){ el.innerHTML = ""; if (!PIPS[v]) { const q = document.cr
 async function wally(src, txt){
   const w = document.createElement("div"); w.className = "wally";
   const isVid = /\.mp4$/i.test(src);
-  w.innerHTML = `${isVid ? `<video autoplay loop muted playsinline></video>` : `<img alt="">`}<b class="wt">10</b><p></p>`; w.querySelector("p").textContent = txt;
+  w.innerHTML = `${isVid ? `<video autoplay muted playsinline></video>` : `<img alt="">`}<b class="wt">10</b><p></p>`; w.querySelector("p").textContent = txt;
   const im = w.querySelector(isVid ? "video" : "img"); im.src = src; im.onerror = () => { w.querySelector("p").textContent = txt + " (falta " + src + ")"; };
   if (isVid) im.play().catch(() => {});
   $("track").appendChild(w);
-  for (let i = 10; i > 0; i--) { w.querySelector(".wt").textContent = i; await wait(1000); }
-  w.querySelector(".wt").textContent = "⏰"; await wait(2500); w.remove();
+  const wt = w.querySelector(".wt");
+  if (isVid) { wt.classList.add("below"); wt.textContent = ""; await new Promise(r => { im.onended = r; setTimeout(r, 9000); }); }
+  for (let i = 10; i > 0; i--) { wt.textContent = i; await wait(1000); }
+  wt.textContent = "⏰"; await wait(2500); w.remove();
 }
 </script>
 </body>
