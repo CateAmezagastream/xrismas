@@ -379,6 +379,11 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 @keyframes ult{50%{transform:translateX(-50%) scale(1.08) rotate(-2deg)}}
 .rc.gold b{font-size:clamp(.9rem,1.5vw,1.6rem);letter-spacing:-.15em;white-space:nowrap}
 .rc{overflow:hidden;min-width:0}
+.wally{position:absolute;inset:3%;z-index:20;background:var(--panel);border:.4vw solid var(--ink);border-radius:1.4vw;box-shadow:0 .6vw 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vw;padding:1vw}
+.wally img{max-width:100%;max-height:80%;object-fit:contain;border-radius:.6vw}
+.wally p{margin:0;font:800 1.6vw Poppins,sans-serif;color:var(--ink)}
+.wally .wt{position:absolute;top:1vw;right:1.4vw;font:900 5vw Poppins,sans-serif;color:var(--frame);-webkit-text-stroke:.2vw var(--ink);animation:wt 1s ease-in-out infinite}
+@keyframes wt{50%{transform:scale(1.2)}}
 </style>
 </head>
 <body>
@@ -831,7 +836,9 @@ const OBJ_ICON = { campana: "⭐", estrella: "⭐", galleta: "⭐" };
 const OBJ_NAME = { campana: "una estrella", estrella: "una estrella", galleta: "una estrella" };
 const POZO = 10, GRINCH = 25;
 const objsOf = id => (state.obj && state.obj[id]) || [];
-const PRUEBAS = ["🎅 Papá Noel: tu peor «jo jo jo», ¡ya!","🥂 Brindis exprés: un brindis de una frase.","🔍 Zoom extremo: adiviná qué objeto navideño es antes de que se aleje.","🎬 Adiviná la peli navideña: mirá las fotos y decí cuál es.","😂 La imagen maldita: inventale un título tipo meme a la foto.","⏸️ ¿Qué pasa después?: adiviná cómo sigue la escena pausada.","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","😈 Modo Grinch: perdés el próximo turno.","👉 Dedazo: elegí a alguien para que haga la próxima prueba por vos (o que se tome un trago).","⚡ Verdad o trago: el grupo te hace una pregunta; respondés o tomás.","💌 Piropo navideño: decile algo lindo a quien tengas a la derecha."];
+const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🔎 Encontrá a Manji en esta imagen. ¡Tenés 5 segundos!","🔍 Zoom extremo: adiviná qué objeto navideño es antes de que se aleje.","🔎 Encontrá a Rocha en esta imagen. ¡Tenés 5 segundos!","🔎 Encontrá a Carla en esta imagen. ¡Tenés 5 segundos!","🔎 Encontrá a Agus en esta imagen. ¡Tenés 5 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná la peli navideña: mirá la imagen y decí cuál es.","🧠 Trivia navideña","🧠 Trivia navideña"];
+const PRUEBA_IMG = { 2: "pruebas/wally-manji.jpg", 4: "pruebas/wally-rocha.jpg", 5: "pruebas/wally-carla.jpg", 6: "pruebas/wally-agus.jpg" };
+const TRIVIA = [["¿De qué color era originalmente el traje de Papá Noel antes de la publicidad de Coca-Cola?","Verde"],["¿Cuántos renos tiene Papá Noel (sin contar a Rudolph)?","8"],["¿En qué país nació la tradición del árbol de Navidad?","Alemania"],["¿Cómo se llama el muñeco de nieve de Frozen?","Olaf"],["¿Qué se esconde en la rosca de Reyes?","Un muñequito (el niño Jesús) o un haba"],["¿Cómo se llama el reno de nariz roja?","Rudolph"],["¿En qué ciudad vive Kevin en «Mi pobre angelito 2»… perdido?","Nueva York"],["¿Qué fruta seca no puede faltar en el pan dulce?","Las pasas"],["¿Cuál es el nombre de Papá Noel en Italia?","Babbo Natale"],["¿Qué animal acompaña al Grinch?","Su perro Max"]];
 const myId = () => ls.get("xrismas-yo");
 const curId = () => state.started && state.order && state.order.length ? state.order[state.turn % state.order.length] : null;
 
@@ -948,8 +955,7 @@ function buildTrack(){
   if (!$("snowSoft")) { const f = el("filter", { id: "snowSoft", x: "-20%", y: "-20%", width: "140%", height: "140%" }); el("feGaussianBlur", { stdDeviation: 1.2 }, f); }
   [[1425.6,-19.6,175.6,241.1],[538.9,266.3,145.4,199.9],[-247.3,56.7,276.2,376.7],[-316.4,414.1,187.8,256.8],[880.5,266.3,212,289.5],[-387.8,691.5,259.2,354.9]].forEach((t, i) => tree(...t, i));
   tree(1262, 478.3, 357.4, 489.4, 6);
-  el("image", { href: "tablero_c.webp?v=4", x: -320, y: 36, width: 1893, height: 955, preserveAspectRatio: "none" });
-  el("image", { class: "bota", href: "bota.webp", x: 639, y: 590, width: 171, height: 246 });
+  el("image", { href: "tablero_c.webp?v=5", x: -320, y: 36, width: 1893, height: 955, preserveAspectRatio: "none" });
   const P = [[9,859],[146,863],[282,866],[420,865],[566,863],[722,859],[865,853],[986,838],[1109,804],[1228,746],[1298,645],[1209,561],[1054,540],[893,555],[735,564],[575,564],[410,568],[254,549],[95,502],[3,413],[76,307],[203,258],[341,231],[479,213],[621,198],[770,192],[919,195],[1067,201],[1214,186],[1370,138]];
   CELLPOS = { 0: { x: -136, y: 853 } }; P.forEach(([x, y], i) => CELLPOS[i + 1] = { x, y });
   const star = (x, y, r) => { let d = ""; for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .48 : r, an = -Math.PI / 2 + i * Math.PI / 5; d += (i ? "L" : "M") + (x + rr * Math.cos(an)).toFixed(1) + " " + (y + rr * Math.sin(an)).toFixed(1); } return d + "Z"; };
@@ -1076,7 +1082,10 @@ async function playMove(m){
   if (m.kind === "faltan") { const mo = objsOf(m.id); const falta = (3 - mo.length) + " ⭐";
     await show("¡Te faltan estrellas!", `${nm} llegó a la meta sin ${falta}. Vuelve a buscar la que le falta.`, 4500); }
   anim.cell = m.to; renderTrack(); await wait(250);
-  if (m.kind === "test") await show("★ Prueba para " + nm, PRUEBAS[(m.p || 0) % PRUEBAS.length], 7000);
+  if (m.kind === "test") { const k = (m.p || 0) % PRUEBAS.length;
+    if (PRUEBA_IMG[k]) { await show("★ Prueba para " + nm, PRUEBAS[k], 3000); await wally(PRUEBA_IMG[k], PRUEBAS[k]); }
+    else if (k === 9 || k === 10) { const q = TRIVIA[((m.seq || 0) * 7 + k) % TRIVIA.length]; card(p, "🧠 Trivia para " + nm, q[0]); await wait(12000); card(p, "🧠 Respuesta", q[1]); await wait(4000); $("ov").hidden = true; }
+    else await show("★ Prueba para " + nm, PRUEBAS[k], 7000); }
   if (m.kind === "pozo") await show("☃️ ¡Muñeco de nieve!", `${nm} se queda congelado y pierde el próximo turno.`, 4000);
   if (m.kind === "grinch") await show("💚 ¡El Grinch!", m.lost ? `Le robó ${OBJ_ICON[m.lost]} ${OBJ_NAME[m.lost]} a ${nm}. ¡A buscarla de nuevo!` : `Quiso robarle a ${nm}, pero no tenía estrellas.`, 4500);
   if (m.skipped && m.skipped.length) { const ns = m.skipped.map(id => (byId(id) || {}).nombre || "").join(", "); await show("☃️ Turno perdido", `${ns} sigue congelado y pierde este turno.`, 3000); }
@@ -1158,7 +1167,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261128-2012";
+const BUILD = "b20261129-1130";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1167,6 +1176,16 @@ const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7,
 function setDie(el, v){ el.innerHTML = ""; if (!PIPS[v]) { const q = document.createElement("b"); q.className = "q"; q.textContent = "?"; el.appendChild(q); return; }
   const f = document.createElement("span"); f.className = "face"; for (let i = 1; i <= 9; i++) { const p = document.createElement("i"); if (PIPS[v].includes(i)) p.className = v === 1 ? "on red" : "on"; f.appendChild(p); } el.appendChild(f); el.setAttribute("aria-label", "Dado: " + v); }
 
+
+/* Prueba "buscando a Wally": imagen grande + cuenta regresiva de 5 s */
+async function wally(src, txt){
+  const w = document.createElement("div"); w.className = "wally";
+  w.innerHTML = `<img alt=""><b class="wt">5</b><p></p>`; w.querySelector("p").textContent = txt;
+  const im = w.querySelector("img"); im.src = src; im.onerror = () => { w.querySelector("p").textContent = txt + " (falta la imagen " + src + ")"; };
+  $("track").appendChild(w);
+  for (let i = 5; i > 0; i--) { w.querySelector(".wt").textContent = i; await wait(1000); }
+  w.querySelector(".wt").textContent = "⏰"; await wait(2500); w.remove();
+}
 </script>
 </body>
 </html>
