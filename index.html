@@ -202,8 +202,6 @@ input[type=range]{width:100%;accent-color:var(--frame)}
   background-image:radial-gradient(rgba(255,255,255,.14) 1.5px,transparent 2px);background-size:26px 26px;padding:16px}
 .gate .card{width:min(460px,100%);text-align:center}
 .gate{overflow:hidden}
-.gTree{position:absolute;bottom:-2%;width:min(34vw,300px);pointer-events:none;z-index:0;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
-.gTree.l{left:-2%}.gTree.r{right:-2%}
 .gCard{position:relative;z-index:1;background:var(--panel);border:5px solid var(--ink);border-radius:24px;padding:14px 22px 24px;box-shadow:0 10px 0 var(--ink)}
 .gCard h1.cartel{margin-top:2px}
 .gate .hint{display:table;margin:10px auto 4px;background:var(--wood);color:#FFF6E6;font:600 1rem Poppins,sans-serif;padding:10px 18px;border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);text-shadow:0 2px 0 var(--wood-dk);transform:rotate(-1.5deg)}
@@ -212,7 +210,7 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 .gate input{width:100%;font:900 1.6rem Poppins,sans-serif;text-align:center;letter-spacing:.2em;text-transform:uppercase;padding:12px;border:4px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);box-shadow:inset 0 -5px 0 #E8D9B8}
 .gate .gBtn{width:100%;margin-top:16px;padding:16px;font:900 1.4rem Poppins,sans-serif;background:var(--gold);color:var(--ink);border:4px solid var(--ink);border-radius:18px;box-shadow:0 8px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s}
 .gate .gBtn:active{transform:translateY(6px);box-shadow:0 2px 0 var(--ink)}
-@media (max-width:700px){.gTree{width:30vw;opacity:.85}.gCard{padding:10px 14px 18px}.gate input{font-size:1.3rem}}
+@media (max-width:700px){.gCard{padding:10px 14px 18px}.gate input{font-size:1.3rem}}
 .gate h1{color:var(--frame);text-shadow:none}
 .cam{position:fixed;inset:0;z-index:60;background:#0b2a1e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
 .camBox{position:relative;width:min(92vw,56vh);aspect-ratio:3/4;border:4px solid #fff;border-radius:14px;overflow:hidden;background:#000}
@@ -405,7 +403,6 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 <div class="snow" aria-hidden="true"></div>
 
 <div class="gate" id="gate">
-  <img class="gTree l" src="arbol.webp" alt=""><img class="gTree r" src="arbol.webp" alt="">
   <form class="card gCard" id="gateForm">
     <h1 class="cartel"><span>Xrismas Party</span><i class="nieveTop" aria-hidden="true"></i></h1>
     <div class="lights" aria-hidden="true"></div>
@@ -1184,7 +1181,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-1710";
+const BUILD = "b20261129-1720";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
