@@ -202,6 +202,10 @@ input[type=range]{width:100%;accent-color:var(--frame)}
   background-image:radial-gradient(rgba(255,255,255,.14) 1.5px,transparent 2px);background-size:26px 26px;padding:16px}
 .gate .card{width:min(460px,100%);text-align:center}
 .gate{overflow:hidden}
+.navm{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:70;font-family:Poppins,sans-serif}
+.navb{width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);background:var(--gold);color:var(--ink);font-size:22px;font-weight:900;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.navl{position:absolute;bottom:56px;left:0;display:flex;flex-direction:column;gap:4px;background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:8px;box-shadow:0 5px 0 var(--ink);min-width:170px}
+.navl a{color:var(--ink);text-decoration:none;font-weight:800;padding:8px 10px;border-radius:8px}.navl a:hover{background:var(--gold)}
 .gCard{position:relative;z-index:1;background:var(--panel);border:5px solid var(--ink);border-radius:24px;padding:14px 22px 24px;box-shadow:0 10px 0 var(--ink)}
 .gCard h1.cartel{margin-top:2px}
 .gate .hint{display:table;margin:10px auto 4px;background:var(--wood);color:#FFF6E6;font:600 1rem Poppins,sans-serif;padding:10px 18px;border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);text-shadow:0 2px 0 var(--wood-dk);transform:rotate(-1.5deg)}
@@ -402,6 +406,8 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 <div class="deco" id="deco" aria-hidden="true"></div><canvas class="snowbg" id="snowbg" aria-hidden="true"></canvas>
 <div class="snow" aria-hidden="true"></div>
 
+<nav class="navm" id="navm"><button type="button" class="navb" id="navb" aria-expanded="false" aria-label="Menú">☰</button>
+  <div class="navl" id="navl" hidden><a href="./">🏠 Portada</a><a href="#sala">🎄 Sala</a><a href="#crear">🤳 Crear avatar</a><a href="#jugar">🎲 Mi celular</a><a href="#tablero">🗺️ Tablero</a></div></nav>
 <div class="gate" id="gate">
   <form class="card gCard" id="gateForm">
     <h1 class="cartel"><span>Xrismas Party</span><i class="nieveTop" aria-hidden="true"></i></h1>
@@ -1126,6 +1132,8 @@ $("keyShow").textContent = CLAVE;
 const joinUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "#crear"; $("qrUrl").textContent = joinUrl.replace(/^https?:\/\//, "");
 try { if (window.QRCode) new QRCode($("qr"), { text: joinUrl, width: 320, height: 320, colorDark: "#1F3B2C", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M }); else $("qr").textContent = location.origin; } catch (e) {}
 if (ls.get("xrismas-ok") === CLAVE && location.hash) $("gate").hidden = true; else { if (ls.get("xrismas-ok") === CLAVE) $("clave").value = CLAVE; $("clave").focus(); }
+$("navb").onclick = () => { const l = $("navl"); l.hidden = !l.hidden; $("navb").setAttribute("aria-expanded", String(!l.hidden)); };
+$("navl").addEventListener("click", () => { $("navl").hidden = true; });
 $("gateForm").addEventListener("submit", e => {
   e.preventDefault();
   if ($("clave").value.trim().toUpperCase() === CLAVE) { ls.set("xrismas-ok", CLAVE); $("gate").hidden = true; if (!location.hash) location.hash = "#sala"; }
@@ -1181,7 +1189,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-1800";
+const BUILD = "b20261129-1815";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
