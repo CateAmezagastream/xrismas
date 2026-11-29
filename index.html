@@ -1125,10 +1125,10 @@ window.addEventListener("hashchange", route);
 $("keyShow").textContent = CLAVE;
 const joinUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "#crear"; $("qrUrl").textContent = joinUrl.replace(/^https?:\/\//, "");
 try { if (window.QRCode) new QRCode($("qr"), { text: joinUrl, width: 320, height: 320, colorDark: "#1F3B2C", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M }); else $("qr").textContent = location.origin; } catch (e) {}
-if (ls.get("xrismas-ok") === CLAVE) $("gate").hidden = true; else $("clave").focus();
+if (ls.get("xrismas-ok") === CLAVE && location.hash) $("gate").hidden = true; else { if (ls.get("xrismas-ok") === CLAVE) $("clave").value = CLAVE; $("clave").focus(); }
 $("gateForm").addEventListener("submit", e => {
   e.preventDefault();
-  if ($("clave").value.trim().toUpperCase() === CLAVE) { ls.set("xrismas-ok", CLAVE); $("gate").hidden = true; }
+  if ($("clave").value.trim().toUpperCase() === CLAVE) { ls.set("xrismas-ok", CLAVE); $("gate").hidden = true; if (!location.hash) location.hash = "#sala"; }
   else { $("gateErr").textContent = "Esa no es la clave. Pedísela a quien organiza."; $("clave").select(); }
 });
 route(); paintAdmin(); loadPlayers(); loadState();
@@ -1181,7 +1181,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-1730";
+const BUILD = "b20261129-1800";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
