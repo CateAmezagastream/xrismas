@@ -144,6 +144,7 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 .lobby-qr{background:#1E4A36;color:#fff;border:3px solid var(--bg-dk);padding:1.5vw;display:flex;flex-direction:column;gap:.6vw;align-items:center;text-align:center}
 .lobby-qr #qr{background:#fff;padding:10px;line-height:0}
 .lobby-qr #qr img,.lobby-qr #qr canvas{width:min(24vw,320px)!important;height:auto!important}
+.qrUrl{margin:0;font:800 clamp(.9rem,1.2vw,1.2rem) Poppins,sans-serif;background:#fff;color:var(--ink);padding:4px 12px;border:3px solid var(--ink);border-radius:10px;word-break:break-all}
 .lobby-qr p{margin:0;font-size:clamp(1rem,1.5vw,1.5rem)}.lobby-qr b{font-family:var(--pixel);color:var(--gold)}
 .lobby-qr .key{font-family:var(--pixel);font-size:clamp(1.2rem,2vw,2rem);background:var(--gold);color:var(--ink);padding:4px 12px}
 .lobby h2{font-family:var(--pixel);font-size:clamp(2rem,4vw,4rem);margin:0;color:var(--frame)}
@@ -200,6 +201,18 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 .gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg);
   background-image:radial-gradient(rgba(255,255,255,.14) 1.5px,transparent 2px);background-size:26px 26px;padding:16px}
 .gate .card{width:min(460px,100%);text-align:center}
+.gate{overflow:hidden}
+.gTree{position:absolute;bottom:-2%;width:min(34vw,300px);pointer-events:none;z-index:0;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.gTree.l{left:-2%}.gTree.r{right:-2%}
+.gCard{position:relative;z-index:1;background:var(--panel);border:5px solid var(--ink);border-radius:24px;padding:14px 22px 24px;box-shadow:0 10px 0 var(--ink)}
+.gCard h1.cartel{margin-top:2px}
+.gate .hint{display:table;margin:10px auto 4px;background:var(--wood);color:#FFF6E6;font:600 1rem Poppins,sans-serif;padding:10px 18px;border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);text-shadow:0 2px 0 var(--wood-dk);transform:rotate(-1.5deg)}
+.gate .hint span{display:block;font:900 1.35rem Poppins,sans-serif;color:var(--gold);text-shadow:0 2px 0 var(--ink)}
+.gate .step{display:inline-block;background:var(--frame);color:#fff;font:800 1rem Poppins,sans-serif;padding:5px 16px;border-radius:999px;border:3px solid var(--ink);margin:14px 0 8px}
+.gate input{width:100%;font:900 1.6rem Poppins,sans-serif;text-align:center;letter-spacing:.2em;text-transform:uppercase;padding:12px;border:4px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);box-shadow:inset 0 -5px 0 #E8D9B8}
+.gate .gBtn{width:100%;margin-top:16px;padding:16px;font:900 1.4rem Poppins,sans-serif;background:var(--gold);color:var(--ink);border:4px solid var(--ink);border-radius:18px;box-shadow:0 8px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.gate .gBtn:active{transform:translateY(6px);box-shadow:0 2px 0 var(--ink)}
+@media (max-width:700px){.gTree{width:30vw;opacity:.85}.gCard{padding:10px 14px 18px}.gate input{font-size:1.3rem}}
 .gate h1{color:var(--frame);text-shadow:none}
 .cam{position:fixed;inset:0;z-index:60;background:#0b2a1e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
 .camBox{position:relative;width:min(92vw,56vh);aspect-ratio:3/4;border:4px solid #fff;border-radius:14px;overflow:hidden;background:#000}
@@ -392,13 +405,14 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 <div class="snow" aria-hidden="true"></div>
 
 <div class="gate" id="gate">
-  <form class="card" id="gateForm">
+  <img class="gTree l" src="arbol.webp" alt=""><img class="gTree r" src="arbol.webp" alt="">
+  <form class="card gCard" id="gateForm">
     <h1 class="cartel"><span>Xrismas Party</span><i class="nieveTop" aria-hidden="true"></i></h1>
     <div class="lights" aria-hidden="true"></div>
-    <p class="hint">Fiesta privada. Ingresá la clave que te pasaron.</p>
-    <label for="clave" class="step">Clave de la fiesta</label>
+    <p class="hint"><span>¡Fiesta privada!</span>Ingresá la clave que te pasaron.</p>
+    <label for="clave" class="step">🔑 Clave de la fiesta</label>
     <input id="clave" type="text" autocomplete="off" autocapitalize="characters" placeholder="••••••••">
-    <button class="btn main big" type="submit">Entrar</button>
+    <button class="btn main big gBtn" type="submit">¡Entrar a la fiesta!</button>
     <p class="msg" id="gateErr" aria-live="polite"></p>
   </form>
 </div>
@@ -492,6 +506,7 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
   <div class="lobby">
     <div class="lobby-qr">
       <div class="qrSign"><span class="qrTape"></span><div id="qr" aria-label="Código QR"></div><span class="qrTape r"></span></div>
+      <p class="qrUrl" id="qrUrl"></p>
       <p class="qrBubble">¡Escaneame,<br>no seas Grinch!</p>
       <ol class="qrSteps"><li>📱 Escaneá</li><li>🔑 Clave <span class="key" id="keyShow"></span></li><li>🤳 Creá tu avatar</li></ol>
     </div>
@@ -1111,7 +1126,8 @@ window.addEventListener("hashchange", route);
 
 /* ---------- Portada y QR ---------- */
 $("keyShow").textContent = CLAVE;
-try { if (window.QRCode) new QRCode($("qr"), { text: location.origin + location.pathname.replace(/[^/]*$/, "") + "#crear", width: 320, height: 320, colorDark: "#1F3B2C", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M }); else $("qr").textContent = location.origin; } catch (e) {}
+const joinUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "#crear"; $("qrUrl").textContent = joinUrl.replace(/^https?:\/\//, "");
+try { if (window.QRCode) new QRCode($("qr"), { text: joinUrl, width: 320, height: 320, colorDark: "#1F3B2C", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M }); else $("qr").textContent = location.origin; } catch (e) {}
 if (ls.get("xrismas-ok") === CLAVE) $("gate").hidden = true; else $("clave").focus();
 $("gateForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -1168,7 +1184,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-1645";
+const BUILD = "b20261129-1710";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
