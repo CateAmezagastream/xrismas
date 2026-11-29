@@ -1093,6 +1093,7 @@ function onState(prev){
 }
 async function playMove(m){
   const p = byId(m.id), nm = p ? p.nombre : "", dz = $("bigdie");
+  if (m.lost && m.got && m.got.includes(m.lost)) { m.got = m.got.filter(o => o !== m.lost); m.lost = null; }
   anim = { id: m.id, cell: m.from, hide: (m.got || []).slice() }; renderTrack();
   dz.hidden = false; dz.classList.add("rolling");
   for (let i = 0; i < 9; i++) { setDie(dz, 1 + Math.floor(Math.random() * 6)); await wait(90); }
@@ -1199,7 +1200,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-1900";
+const BUILD = "b20261129-1910";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
