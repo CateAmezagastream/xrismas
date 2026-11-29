@@ -836,7 +836,7 @@ const OBJ_ICON = { campana: "⭐", estrella: "⭐", galleta: "⭐" };
 const OBJ_NAME = { campana: "una estrella", estrella: "una estrella", galleta: "una estrella" };
 const POZO = 10, GRINCH = 25;
 const objsOf = id => (state.obj && state.obj[id]) || [];
-const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🔎 Encontrá a Manji en esta imagen. ¡Tenés 5 segundos!","🔍 Zoom extremo: adiviná qué objeto navideño es antes de que se aleje.","🔎 Encontrá a Rocha en esta imagen. ¡Tenés 5 segundos!","🔎 Encontrá a Carla en esta imagen. ¡Tenés 5 segundos!","🔎 Encontrá a Agus en esta imagen. ¡Tenés 5 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná la peli navideña: mirá la imagen y decí cuál es.","🧠 Trivia navideña","🧠 Trivia navideña"];
+const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🔎 Encontrá a Manji en esta imagen. ¡Tenés 10 segundos!","🔍 Zoom extremo: adiviná qué objeto navideño es antes de que se aleje.","🔎 Encontrá a Rocha en esta imagen. ¡Tenés 10 segundos!","🔎 Encontrá a Carla en esta imagen. ¡Tenés 10 segundos!","🔎 Encontrá a Agus en esta imagen. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná la peli navideña: mirá la imagen y decí cuál es.","🧠 Trivia navideña","🧠 Trivia navideña"];
 const PRUEBA_IMG = { 2: "pruebas/wally-manji.jpg", 4: "pruebas/wally-rocha.jpg", 5: "pruebas/wally-carla.jpg", 6: "pruebas/wally-agus.jpg" };
 const TRIVIA = [["¿De qué color era originalmente el traje de Papá Noel antes de la publicidad de Coca-Cola?","Verde"],["¿Cuántos renos tiene Papá Noel (sin contar a Rudolph)?","8"],["¿En qué país nació la tradición del árbol de Navidad?","Alemania"],["¿Cómo se llama el muñeco de nieve de Frozen?","Olaf"],["¿Qué se esconde en la rosca de Reyes?","Un muñequito (el niño Jesús) o un haba"],["¿Cómo se llama el reno de nariz roja?","Rudolph"],["¿En qué ciudad vive Kevin en «Mi pobre angelito 2»… perdido?","Nueva York"],["¿Qué fruta seca no puede faltar en el pan dulce?","Las pasas"],["¿Cuál es el nombre de Papá Noel en Italia?","Babbo Natale"],["¿Qué animal acompaña al Grinch?","Su perro Max"]];
 const myId = () => ls.get("xrismas-yo");
@@ -1167,7 +1167,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-1130";
+const BUILD = "b20261129-1148";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1180,10 +1180,10 @@ function setDie(el, v){ el.innerHTML = ""; if (!PIPS[v]) { const q = document.cr
 /* Prueba "buscando a Wally": imagen grande + cuenta regresiva de 5 s */
 async function wally(src, txt){
   const w = document.createElement("div"); w.className = "wally";
-  w.innerHTML = `<img alt=""><b class="wt">5</b><p></p>`; w.querySelector("p").textContent = txt;
+  w.innerHTML = `<img alt=""><b class="wt">10</b><p></p>`; w.querySelector("p").textContent = txt;
   const im = w.querySelector("img"); im.src = src; im.onerror = () => { w.querySelector("p").textContent = txt + " (falta la imagen " + src + ")"; };
   $("track").appendChild(w);
-  for (let i = 5; i > 0; i--) { w.querySelector(".wt").textContent = i; await wait(1000); }
+  for (let i = 10; i > 0; i--) { w.querySelector(".wt").textContent = i; await wait(1000); }
   w.querySelector(".wt").textContent = "⏰"; await wait(2500); w.remove();
 }
 </script>
