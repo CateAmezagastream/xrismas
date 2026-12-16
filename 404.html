@@ -1233,5 +1233,93 @@ async function wally(src, txt, ref){
   wt.textContent = "⏰"; await wait(2500); w.remove();
 }
 </script>
+<!-- ===== JUEGOS DE TOUCH: acceso desde el proyector a los efectos de TouchDesigner =====
+     Funciona solo en la compu que tiene abierto botonera.toe en TouchDesigner (escucha en localhost:9980). -->
+<style>
+.tdbtn{position:fixed;left:18px;bottom:18px;z-index:60;display:flex;align-items:center;gap:8px;
+  font:600 15px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em;
+  color:#1d1d1f;background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border:0;border-radius:980px;padding:11px 18px;box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer;opacity:.55;transition:opacity .2s,transform .2s}
+.tdbtn:hover,.tdbtn:focus-visible{opacity:1;transform:translateY(-1px)}
+.tdsheet{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.38);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif}
+.tdcard{width:min(760px,92vw);background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);
+  border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:28px 28px 22px;color:#1d1d1f}
+.tdhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.tdhead h3{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.tdx{border:0;background:rgba(0,0,0,.06);width:32px;height:32px;border-radius:50%;font-size:16px;color:#1d1d1f;cursor:pointer}
+.tdsub{margin:0 0 20px;font-size:14px;color:#6e6e73}
+.tdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.tdit{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:0;border-radius:16px;padding:16px;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer;font:inherit;color:#1d1d1f;transition:transform .15s,box-shadow .15s}
+.tdit:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.tdit b{font-size:28px;line-height:1}
+.tdit span{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.tdit small{font-size:12px;color:#6e6e73;line-height:1.3}
+.tdit:disabled{opacity:.45;cursor:default;transform:none}
+.tdmsg{margin:18px 0 0;font-size:13px;color:#6e6e73;min-height:1.3em}
+.tdmsg.err{color:#d70015}
+</style>
+<button class="tdbtn" id="tdBtn" type="button" hidden>✨ Juegos de Touch</button>
+<div class="tdsheet" id="tdSheet" hidden role="dialog" aria-modal="true" aria-labelledby="tdTitle">
+  <div class="tdcard">
+    <div class="tdhead"><h3 id="tdTitle">Juegos de Touch</h3><button class="tdx" id="tdX" type="button" aria-label="Cerrar">✕</button></div>
+    <p class="tdsub">Elegí uno y aparece en el proyector. Para volver al juego, tocá <b>Esc</b>.</p>
+    <div class="tdgrid" id="tdGrid"></div>
+    <p class="tdmsg" id="tdMsg" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function(){
+  const TD = "http://localhost:9980";
+  const JUEGOS = [
+    ["fuegos", "🎆", "Fuegos artificiales", "Puño y abrir: 5 cohetes"],
+    ["portal", "🌀", "Portal de manos", "Abrí las manos frente a la cámara"],
+    ["cara", "😎", "Cara neón", "Tu cara en luces de neón"],
+    ["pintar", "✏️", "Pintar en el aire", "Pellizco para pintar"],
+    ["burbujas", "🫧", "Burbujas", "Reventá todas las que puedas"],
+    ["objetos", "🔍", "Reconocer objetos", "Mostrale cosas a la cámara"],
+    ["arcoiris", "🌈", "Cámara arcoíris", "Movete y dejá estelas"]
+  ];
+  const $ = id => document.getElementById(id);
+  const btn = $("tdBtn"), sheet = $("tdSheet"), grid = $("tdGrid"), msg = $("tdMsg");
+  const say = (t, err) => { msg.textContent = t; msg.classList.toggle("err", !!err); };
+  JUEGOS.forEach(([id, ico, nom, ayuda]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tdit"; b.dataset.id = id;
+    b.innerHTML = "<b></b><span></span><small></small>";
+    b.querySelector("b").textContent = ico; b.querySelector("span").textContent = nom; b.querySelector("small").textContent = ayuda;
+    b.onclick = () => abrir(id, nom);
+    grid.appendChild(b);
+  });
+  const items = () => grid.querySelectorAll(".tdit");
+  async function pedir(ruta){
+    const r = await fetch(TD + ruta, { cache: "no-store" });
+    if (!r.ok) throw new Error("http " + r.status);
+    return r.json();
+  }
+  async function revisar(){
+    say("Buscando Touch en esta compu…");
+    try { const s = await pedir("/estado"); items().forEach(b => b.disabled = false);
+      say(s.efecto ? "Ahora en el proyector: " + s.efecto + ". Elegí otro o tocá Esc en Touch para volver." : "Touch está listo.");
+    } catch (e) { items().forEach(b => b.disabled = true);
+      say("No encuentro Touch. Abrí botonera.toe en TouchDesigner en esta compu y volvé a tocar el botón.", true); }
+  }
+  async function abrir(id, nom){
+    items().forEach(b => b.disabled = true);
+    say("Abriendo " + nom + "… tarda unos segundos mientras carga la cámara.");
+    try { await pedir("/abrir?efecto=" + encodeURIComponent(id)); setTimeout(cerrar, 900); }
+    catch (e) { say("No pude hablar con Touch. ¿Está abierto botonera.toe?", true); }
+    items().forEach(b => b.disabled = false);
+  }
+  function mostrar(){ sheet.hidden = false; revisar(); }
+  function cerrar(){ sheet.hidden = true; }
+  btn.onclick = mostrar; $("tdX").onclick = cerrar;
+  sheet.addEventListener("click", e => { if (e.target === sheet) cerrar(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) cerrar(); });
+  function ver(){ const h = location.hash.replace("#", ""); btn.hidden = !(h === "sala" || h === "tablero"); if (btn.hidden) cerrar(); }
+  window.addEventListener("hashchange", ver); ver();
+})();
+</script>
 </body>
 </html>
