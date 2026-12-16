@@ -1257,6 +1257,9 @@ async function wally(src, txt, ref){
 .tdit span{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .tdit small{font-size:12px;color:#6e6e73;line-height:1.3}
 .tdit:disabled{opacity:.45;cursor:default;transform:none}
+.tdgrp{grid-column:1/-1;margin:10px 0 -2px}.tdgrp:first-child{margin-top:0}
+.tdgrp h4{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}.tdgrp p{margin:2px 0 0;font-size:13px;color:#6e6e73}
+.tdcard{max-height:92vh;overflow:auto}
 .tdmsg{margin:18px 0 0;font-size:13px;color:#6e6e73;min-height:1.3em}
 .tdmsg.err{color:#d70015}
 </style>
@@ -1272,25 +1275,35 @@ async function wally(src, txt, ref){
 <script>
 (function(){
   const TD = "http://localhost:9980";
-  const JUEGOS = [
-    ["fuegos", "🎆", "Fuegos artificiales", "Puño y abrir: 5 cohetes"],
-    ["portal", "🌀", "Portal de manos", "Abrí las manos frente a la cámara"],
-    ["cara", "😎", "Cara neón", "Tu cara en luces de neón"],
-    ["pintar", "✏️", "Pintar en el aire", "Pellizco para pintar"],
-    ["burbujas", "🫧", "Burbujas", "Reventá todas las que puedas"],
-    ["objetos", "🔍", "Reconocer objetos", "Mostrale cosas a la cámara"],
-    ["arcoiris", "🌈", "Cámara arcoíris", "Movete y dejá estelas"]
+  const GRUPOS = [
+    ["🏆 Competencia", "Juegos con puntaje y ranking", [
+      ["burbujas", "⭐", "Atrapá estrellas", "Pellizcá las estrellas antes de que se escapen"],
+      ["pintar", "✏️", "Pintar en el aire", "Pellizco para pintar"]
+    ]],
+    ["📸 Fotos", "Efectos para sacarse fotos", [
+      ["portal", "🌀", "Portal de manos", "Abrí las manos frente a la cámara"],
+      ["arcoiris", "🌈", "Cámara arcoíris", "Movete y dejá estelas"],
+      ["nieve", "❄️", "Vidrio empañado", "Escribí con el dedo en el vidrio", true],
+      ["foto", "🎄", "Foto navideña", "Hacé el gesto y sale tu foto", true]
+    ]]
   ];
   const $ = id => document.getElementById(id);
   const btn = $("tdBtn"), sheet = $("tdSheet"), grid = $("tdGrid"), msg = $("tdMsg");
   const say = (t, err) => { msg.textContent = t; msg.classList.toggle("err", !!err); };
-  JUEGOS.forEach(([id, ico, nom, ayuda]) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "tdit"; b.dataset.id = id;
-    b.innerHTML = "<b></b><span></span><small></small>";
-    b.querySelector("b").textContent = ico; b.querySelector("span").textContent = nom; b.querySelector("small").textContent = ayuda;
-    b.onclick = () => abrir(id, nom);
-    grid.appendChild(b);
+  GRUPOS.forEach(([titulo, sub, juegos]) => {
+    const h = document.createElement("div"); h.className = "tdgrp";
+    h.innerHTML = "<h4></h4><p></p>"; h.querySelector("h4").textContent = titulo; h.querySelector("p").textContent = sub;
+    grid.appendChild(h);
+    juegos.forEach(([id, ico, nom, ayuda, pronto]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tdit"; b.dataset.id = id;
+      if (pronto) b.dataset.pronto = "1";
+      b.innerHTML = "<b></b><span></span><small></small>";
+      b.querySelector("b").textContent = ico; b.querySelector("span").textContent = nom;
+      b.querySelector("small").textContent = pronto ? "Muy pronto" : ayuda;
+      b.onclick = () => abrir(id, nom);
+      grid.appendChild(b);
+    });
   });
   const items = () => grid.querySelectorAll(".tdit");
   async function pedir(ruta){
@@ -1300,7 +1313,7 @@ async function wally(src, txt, ref){
   }
   async function revisar(){
     say("Buscando Touch en esta compu…");
-    try { const s = await pedir("/estado"); items().forEach(b => b.disabled = false);
+    try { const s = await pedir("/estado"); items().forEach(b => b.disabled = !!b.dataset.pronto);
       say(s.efecto ? "Ahora en el proyector: " + s.efecto + ". Elegí otro o tocá Esc en Touch para volver." : "Touch está listo.");
     } catch (e) { items().forEach(b => b.disabled = true);
       say("No encuentro Touch. Abrí botonera.toe en TouchDesigner en esta compu y volvé a tocar el botón.", true); }
@@ -1310,7 +1323,7 @@ async function wally(src, txt, ref){
     say("Abriendo " + nom + "… tarda unos segundos mientras carga la cámara.");
     try { await pedir("/abrir?efecto=" + encodeURIComponent(id)); setTimeout(cerrar, 900); }
     catch (e) { say("No pude hablar con Touch. ¿Está abierto botonera.toe?", true); }
-    items().forEach(b => b.disabled = false);
+    items().forEach(b => b.disabled = !!b.dataset.pronto);
   }
   function mostrar(){ sheet.hidden = false; revisar(); }
   function cerrar(){ sheet.hidden = true; }
