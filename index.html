@@ -206,6 +206,36 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 .gQR{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .gQR #qr2{background:#fff;padding:10px;line-height:0}.gQR #qr2 img,.gQR #qr2 canvas{width:min(60vw,260px)!important;height:auto!important}
 .gKey{margin:0;background:var(--gold);color:var(--ink);font:800 1.1rem Poppins,sans-serif;padding:6px 14px;border:3px solid var(--ink);border-radius:10px}
+
+.fxcapa{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.fxcapa i{position:absolute;top:-10%;font-style:normal;animation:caer 3s linear infinite}
+@keyframes caer{to{transform:translateY(120vh) rotate(360deg)}}
+.track.fx-acido{animation:respira 1.6s ease-in-out infinite,arcoiris 3s linear infinite;filter:url(#derretir)}
+.track.fx-acido .tkw.turn{animation:derrite 6s ease-in forwards}
+@keyframes derrite{0%{transform:translate(-50%,-90%)}60%{transform:translate(-50%,-60%) scale(1.3,.55) skewX(12deg)}100%{transform:translate(-50%,-30%) scale(1.8,.15);filter:blur(2px) hue-rotate(200deg)}}
+@keyframes respira{50%{transform:scale(1.04) rotate(1deg)}}
+@keyframes arcoiris{to{filter:url(#derretir) hue-rotate(360deg) saturate(2)}}
+.track.fx-bajon .tkw.turn{animation:mastica .3s ease-in-out infinite}
+@keyframes mastica{50%{transform:translate(-50%,-90%) scale(1.1,.9)}}
+.track.fx-risa .tkw.turn{animation:rie .15s linear infinite}
+.track.fx-risa .fxcapa i{animation:sube 2s ease-out infinite;top:auto;bottom:-10%}
+@keyframes rie{50%{transform:translate(-50%,-90%) rotate(8deg) translateY(-6%)}}
+@keyframes sube{to{transform:translateY(-110vh) scale(1.6);opacity:0}}
+.track.fx-lento{filter:saturate(.4) blur(1px) sepia(.4);transition:filter 2s}
+.track.fx-lento .tkw.turn{animation:lento 3s ease-in-out infinite}
+.track.fx-lento .fxcapa i{animation:sube 5s ease-out infinite;top:auto;bottom:10%;opacity:.8}
+@keyframes lento{50%{transform:translate(-50%,-85%) rotate(-6deg)}}
+.track.fx-paranoia{animation:tiembla .12s linear infinite}
+.track.fx-paranoia::after{content:"";position:absolute;inset:0;z-index:19;background:radial-gradient(circle,transparent 30%,rgba(0,0,0,.85) 75%);pointer-events:none}
+@keyframes tiembla{50%{transform:translate(.3vw,-.2vw)}}
+.perseguidor{position:absolute;bottom:5%;left:-20%;font-size:12vw;animation:persigue 6s ease-in-out forwards}
+.perseguidor video{width:22vw;border-radius:50%;aspect-ratio:1;object-fit:cover;border:.4vw solid #3c3;filter:drop-shadow(0 0 2vw #6f6)}
+@keyframes persigue{0%{left:-20%}40%{left:40%;transform:scale(1.4)}60%{left:30%;transform:scale(1.2) rotate(-10deg)}100%{left:110%;transform:scale(2)}}
+.track.fx-bueno{animation:arco2 2s linear infinite}
+.track.fx-bueno .tkw.turn{animation:flota 2s ease-in-out infinite}
+@keyframes arco2{to{filter:hue-rotate(360deg) saturate(1.6) brightness(1.15)}}
+@keyframes flota{50%{transform:translate(-50%,-130%) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.track[class*="fx-"],.track[class*="fx-"] .tkw.turn,.fxcapa i{animation:none!important}}
 .navm{display:none}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){.navm{display:block}}
 .navm{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:70;font-family:Poppins,sans-serif}
@@ -560,6 +590,7 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 <!-- PROYECTOR: TABLERO -->
 <section class="view tor" id="v-torneo" hidden><div id="torRoot" style="display:contents"></div></section>
 <section class="view boardwrap" id="v-tablero" hidden>
+  <svg width="0" height="0" style="position:absolute"><filter id="derretir"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="2" seed="3"><animate attributeName="baseFrequency" dur="4s" values="0.012 0.04;0.02 0.09;0.012 0.04" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="40"/></filter></svg>
   <div class="track" id="track">
     <svg id="tsvg" viewBox="-320 -211 1920 1202" aria-hidden="true"></svg>
     <canvas class="snowcv" id="snow" aria-hidden="true"></canvas>
@@ -870,7 +901,7 @@ const OBJ_ICON = { campana: "⭐", estrella: "⭐", galleta: "⭐" };
 const OBJ_NAME = { campana: "una estrella", estrella: "una estrella", galleta: "una estrella" };
 const POZO = 10, GRINCH = 25;
 const objsOf = id => { const o = (state.obj && state.obj[id]) || []; return anim && anim.id === id && anim.hide ? o.filter(x => !anim.hide.includes(x)) : o; };
-const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🦺 Encontrá al guardia de seguridad. ¡Tenés 10 segundos!","🔍 Zoom extremo: adiviná qué objeto navideño es antes de que se aleje.","🐶 Encontrá al perro con gorro. ¡Tenés 10 segundos!","⛸️ Encontrá al que se cayó patinando. ¡Tenés 10 segundos!","🍕 Encontrá al chico de las pizzas. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná la peli navideña: mirá la imagen y decí cuál es.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!"];
+const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🦺 Encontrá al guardia de seguridad. ¡Tenés 10 segundos!","🔍 Zoom extremo: adiviná qué objeto navideño es antes de que se aleje.","🐶 Encontrá al perro con gorro. ¡Tenés 10 segundos!","⛸️ Encontrá al que se cayó patinando. ¡Tenés 10 segundos!","🍕 Encontrá al chico de las pizzas. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná la peli navideña: mirá la imagen y decí cuál es.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!","🌀 ¡Mal viaje de ácido! Te derretís… perdés el próximo turno mientras volvés a tu forma.","🍕 ¡El bajón! Te agarró hambre: retrocedé 2 casillas o traé algo para picar para todos.","😂 ¡Risa floja! Decí «tres tristes tigres tragaban turrón» sin reírte. Si te reís, perdés el turno.","🐢 Te pegó el porro de Papá Noel: en tu próximo turno, si sale más de 3, contás solo 3.","👀 ¡Paranoia! El Grinch te persigue: gritá «¡NO ESTOY DURO!» antes de 5 segundos o perdés una estrella.","🌈 ¡Buen viaje! Todo es hermoso: avanzá 3 casillas flotando."];
 const PRUEBA_IMG = { 2: "pruebas/collage-2.jpg", 4: "pruebas/collage-2.jpg", 5: "pruebas/collage-2.jpg", 6: "pruebas/collage-2.jpg", 11: "video/grinch.mp4" };
 const PRUEBA_REF = { 2: "pruebas/ref-c2-guardia.jpg", 4: "pruebas/ref-c2-perro.jpg", 5: "pruebas/ref-c2-patinador.jpg", 6: "pruebas/ref-c2-pizzas.jpg" };
 const TRIVIA = [["¿De qué color era originalmente el traje de Papá Noel antes de la publicidad de Coca-Cola?","Verde"],["¿Cuántos renos tiene Papá Noel (sin contar a Rudolph)?","8"],["¿En qué país nació la tradición del árbol de Navidad?","Alemania"],["¿Cómo se llama el muñeco de nieve de Frozen?","Olaf"],["¿Qué se esconde en la rosca de Reyes?","Un muñequito (el niño Jesús) o un haba"],["¿Cómo se llama el reno de nariz roja?","Rudolph"],["¿En qué ciudad vive Kevin en «Mi pobre angelito 2»… perdido?","Nueva York"],["¿Qué fruta seca no puede faltar en el pan dulce?","Las pasas"],["¿Cuál es el nombre de Papá Noel en Italia?","Babbo Natale"],["¿Qué animal acompaña al Grinch?","Su perro Max"]];
@@ -1124,6 +1155,7 @@ async function playMove(m){
   if (m.kind === "test") { const k = (m.p || 0) % PRUEBAS.length;
     if (PRUEBA_IMG[k]) { await show("★ Prueba para " + nm, PRUEBAS[k], 3000); await wally(PRUEBA_IMG[k], PRUEBAS[k], PRUEBA_REF[k]); }
     else if (k === 9 || k === 10) { const q = TRIVIA[((m.seq || 0) * 7 + k) % TRIVIA.length]; card(p, "🧠 Trivia para " + nm, q[0]); await wait(12000); card(p, "🧠 Respuesta", q[1]); await wait(4000); $("ov").hidden = true; }
+    else if (k >= 12) { await viaje(k); await show("★ Prueba para " + nm, PRUEBAS[k], 7000); $("track").className = "track"; }
     else await show("★ Prueba para " + nm, PRUEBAS[k], 7000); }
   if (m.kind === "pozo") await show("☃️ ¡Muñeco de nieve!", `${nm} se queda congelado y pierde el próximo turno.`, 4000);
   if (m.kind === "grinch") await show("💚 ¡El Grinch!", m.lost ? `Le robó ${OBJ_ICON[m.lost]} ${OBJ_NAME[m.lost]} a ${nm}. ¡A buscarla de nuevo!` : `Quiso robarle a ${nm}, pero no tenía estrellas.`, 4500);
@@ -1212,7 +1244,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261129-2115";
+const BUILD = "b20261217-1900";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1223,6 +1255,18 @@ function setDie(el, v){ el.innerHTML = ""; if (!PIPS[v]) { const q = document.cr
 
 
 /* Prueba "buscando a Wally": imagen grande + cuenta regresiva de 5 s */
+
+async function viaje(k){
+  const tr = $("track"), fx = ["acido","bajon","risa","lento","paranoia","bueno"][k - 12];
+  tr.className = "track fx-" + fx;
+  const capa = document.createElement("div"); capa.className = "fxcapa"; tr.appendChild(capa);
+  const emo = { bajon: "🍕🍟🌮🍩🍫🧀🍪🌭", risa: "😂🤣😹😆", lento: "💨☁️💨", paranoia: "👀", bueno: "🌈✨🦄🍄⭐💫", acido: "🫠🌀👁️🍄" }[fx];
+  const n = fx === "paranoia" ? 0 : 40;
+  for (let i = 0; i < n; i++) { const e = document.createElement("i"); e.textContent = [...emo][i % [...emo].length];
+    e.style.left = Math.random() * 100 + "%"; e.style.animationDelay = (Math.random() * 3) + "s"; e.style.fontSize = (2 + Math.random() * 3) + "vw"; capa.appendChild(e); }
+  if (fx === "paranoia") { const g = document.createElement("b"); g.className = "perseguidor"; g.innerHTML = "<video src='video/grinch.mp4' autoplay muted loop playsinline></video>"; capa.appendChild(g); }
+  await wait(6000); capa.remove();
+}
 async function wally(src, txt, ref){
   const w = document.createElement("div"); w.className = "wally";
   const isVid = /\.mp4$/i.test(src);
