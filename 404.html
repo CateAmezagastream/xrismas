@@ -237,6 +237,7 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 @keyframes arco2{to{filter:hue-rotate(360deg) saturate(1.6) brightness(1.15)}}
 @keyframes flota{50%{transform:translate(-50%,-130%) rotate(6deg)}}
 @media (prefers-reduced-motion:reduce){.track[class*="fx-"],.track[class*="fx-"] .tkw.turn,.fxcapa i{animation:none!important}}
+.probar{position:fixed;left:70px;bottom:10px;z-index:80;background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px;box-shadow:0 5px 0 var(--ink);font-family:Poppins,sans-serif;max-height:85vh;overflow:auto;width:320px}.probar #probarLista{display:flex;flex-direction:column;gap:4px;margin:8px 0}.probar button,.navl button{font:700 .85rem Poppins,sans-serif;text-align:left;padding:6px 8px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}.navl button{border:0;background:none;font-weight:800;font-size:1rem;padding:8px 10px}
 .navm{display:none}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){.navm{display:block}}
 .navm{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:70;font-family:Poppins,sans-serif}
@@ -452,7 +453,8 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 <div class="snow" aria-hidden="true"></div>
 
 <nav class="navm" id="navm"><button type="button" class="navb" id="navb" aria-expanded="false" aria-label="Menú">☰</button>
-  <div class="navl" id="navl" hidden><a href="./">🏠 Portada</a><a href="#sala">🎄 Sala</a><a href="#crear">🤳 Crear avatar</a><a href="#jugar">🎲 Mi celular</a><a href="#tablero">🗺️ Tablero</a><a href="#torneo">🏆 Torneo</a></div></nav>
+  <div class="navl" id="navl" hidden><a href="./">🏠 Portada</a><a href="#sala">🎄 Sala</a><a href="#crear">🤳 Crear avatar</a><a href="#jugar">🎲 Mi celular</a><a href="#tablero">🗺️ Tablero</a><a href="#torneo">🏆 Torneo</a><button type="button" id="probarBtn">🧪 Probar pruebas</button></div></nav>
+<div class="probar" id="probar" hidden><b>🧪 Probar pruebas</b><div id="probarLista"></div><button type="button" id="probarCerrar">Cerrar</button></div>
 <div class="gate" id="gate">
   <form class="card gCard" id="gateForm">
     <h1 class="cartel"><span>Xrismas Party</span><i class="nieveTop" aria-hidden="true"></i></h1>
@@ -1163,19 +1165,14 @@ async function playMove(m){
   hopCell = 0; renderTrack();
   const show = async (title, text, ms, conf) => { card(p, title, text); if (conf) confetti(conf); await wait(ms); $("ov").hidden = true; };
   anim.hide = null; renderTrack();
+  if ({6:1,14:1,21:1}[m.to] && !(m.got && m.got.length)) await show("⭐ Ya tenías esta estrella", `${nm} cayó en la ${m.to}, pero esa estrella ya era suya.`, 3000);
   if (m.got && m.got.length) await show("¡Estrella conseguida!", `${nm} consiguió ${m.got.map(o => OBJ_ICON[o] + " " + OBJ_NAME[o]).join(" y ")}.`, 3000, 50);
   if (m.kind === "up") await show("¡Escalera!", `${nm} sube de la ${m.mid} a la ${m.to}.`, 3000, 40);
   if (m.kind === "down") await show("¡Al calabozo!", `${nm} baja de la ${m.mid} a la ${m.to}.`, 3000);
   if (m.kind === "faltan") { const mo = objsOf(m.id); const falta = (3 - mo.length) + " ⭐";
     await show("¡Te faltan estrellas!", `${nm} llegó a la meta sin ${falta}. Vuelve a buscar la que le falta.`, 4500); }
   anim.cell = m.to; renderTrack(); await wait(250);
-  if (m.kind === "test") { const k = (m.p || 0) % PRUEBAS.length;
-    if (PRUEBA_IMG[k]) { await show("★ Prueba para " + nm, PRUEBAS[k], 3000); await wally(PRUEBA_IMG[k], PRUEBAS[k], PRUEBA_REF[k]); }
-    else if (k === 8) { await show("★ Prueba para " + nm, "🎬 ¿Cuántas pelis navideñas reconocés? Decí los nombres en voz alta. ¡Tenés 20 segundos!", 3500);
-      await pelis("pruebas/pelis.jpg", "🎬 ¿Qué pelis son? ¡Decilas en voz alta!", 20); await pelis("pruebas/pelis-nombres.jpg", "✅ Las respuestas", 0, 7000); }
-    else if (k === 9 || k === 10) { const q = TRIVIA[((m.seq || 0) * 7 + k) % TRIVIA.length]; card(p, "🧠 Trivia para " + nm, q[0]); await wait(12000); card(p, "🧠 Respuesta", q[1]); await wait(4000); $("ov").hidden = true; }
-    else if (k >= 12) { await viaje(k); await show("★ Prueba para " + nm, PRUEBAS[k], 7000); $("track").className = "track"; }
-    else await show("★ Prueba para " + nm, PRUEBAS[k], 7000); }
+  if (m.kind === "test") await correrPrueba((m.p || 0) % PRUEBAS.length, nm, p, m.seq || 0);
   if (m.kind === "pozo") await show("☃️ ¡Muñeco de nieve!", `${nm} se queda congelado y pierde el próximo turno.`, 4000);
   if (m.kind === "grinch") await show("💚 ¡El Grinch!", m.lost ? `Le robó ${OBJ_ICON[m.lost]} ${OBJ_NAME[m.lost]} a ${nm}. ¡A buscarla de nuevo!` : `Quiso robarle a ${nm}, pero no tenía estrellas.`, 4500);
   if (m.skipped && m.skipped.length) { const ns = m.skipped.map(id => (byId(id) || {}).nombre || "").join(", "); await show("☃️ Turno perdido", `${ns} sigue congelado y pierde este turno.`, 3000); }
@@ -1210,6 +1207,12 @@ try { if (window.QRCode) new QRCode($("qr"), { text: joinUrl, width: 320, height
 if (ls.get("xrismas-ok") === CLAVE && location.hash) $("gate").hidden = true; else { if (ls.get("xrismas-ok") === CLAVE) $("clave").value = CLAVE; $("clave").focus(); }
 $("navb").onclick = () => { const l = $("navl"); l.hidden = !l.hidden; $("navb").setAttribute("aria-expanded", String(!l.hidden)); };
 $("navl").addEventListener("click", () => { $("navl").hidden = true; });
+$("probarBtn").onclick = () => { $("navl").hidden = true; const l = $("probarLista"); l.innerHTML = "";
+  PRUEBAS.forEach((t, k) => { const b = document.createElement("button"); b.textContent = (k + 1) + ". " + t.slice(0, 60);
+    b.onclick = async () => { $("probar").hidden = true; location.hash = "#tablero"; await wait(400); await correrPrueba(k, "Prueba", null, k); }; l.appendChild(b); });
+  $("probar").hidden = false; };
+$("probarCerrar").onclick = () => { $("probar").hidden = true; };
+
 $("gateForm").addEventListener("submit", e => {
   e.preventDefault();
   if ($("clave").value.trim().toUpperCase() === CLAVE) { ls.set("xrismas-ok", CLAVE); $("gate").hidden = true; if (!location.hash) location.hash = "#sala"; }
@@ -1265,7 +1268,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261217-2015";
+const BUILD = "b20261217-2040";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1287,6 +1290,15 @@ async function viaje(k){
     e.style.left = Math.random() * 100 + "%"; e.style.animationDelay = (Math.random() * 3) + "s"; e.style.fontSize = (2 + Math.random() * 3) + "vw"; capa.appendChild(e); }
   if (fx === "paranoia") { const g = document.createElement("b"); g.className = "perseguidor"; g.innerHTML = "<video src='video/grinch.mp4' autoplay muted loop playsinline></video>"; capa.appendChild(g); }
   await wait(6000); capa.remove();
+}
+async function correrPrueba(k, nm, p, seq){
+  const show = async (title, text, ms) => { card(p, title, text); await wait(ms); $("ov").hidden = true; };
+    if (PRUEBA_IMG[k]) { await show("★ Prueba para " + nm, PRUEBAS[k], 3000); await wally(PRUEBA_IMG[k], PRUEBAS[k], PRUEBA_REF[k]); }
+    else if (k === 8) { await show("★ Prueba para " + nm, "🎬 ¿Cuántas pelis navideñas reconocés? Decí los nombres en voz alta. ¡Tenés 20 segundos!", 3500);
+      await pelis("pruebas/pelis.jpg", "🎬 ¿Qué pelis son? ¡Decilas en voz alta!", 20); await pelis("pruebas/pelis-nombres.jpg", "✅ Las respuestas", 0, 7000); }
+    else if (k === 9 || k === 10) { const q = TRIVIA[(seq * 7 + k) % TRIVIA.length]; card(p, "🧠 Trivia para " + nm, q[0]); await wait(12000); card(p, "🧠 Respuesta", q[1]); await wait(4000); $("ov").hidden = true; }
+    else if (k >= 12) { await viaje(k); await show("★ Prueba para " + nm, PRUEBAS[k], 7000); $("track").className = "track"; }
+    else await show("★ Prueba para " + nm, PRUEBAS[k], 7000);
 }
 async function pelis(src, txt, seg, extra){
   const w = document.createElement("div"); w.className = "wally";
