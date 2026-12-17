@@ -412,13 +412,14 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 .wally .wt{position:absolute;top:1vw;right:1.4vw;font:900 5vw Poppins,sans-serif;color:var(--frame);-webkit-text-stroke:.2vw var(--ink);animation:wt 1s ease-in-out infinite}
 @keyframes wt{50%{transform:scale(1.2)}}
 </style>
+<link rel="stylesheet" href="torneo.css?v=1">
 </head>
 <body>
 <div class="deco" id="deco" aria-hidden="true"></div><canvas class="snowbg" id="snowbg" aria-hidden="true"></canvas>
 <div class="snow" aria-hidden="true"></div>
 
 <nav class="navm" id="navm"><button type="button" class="navb" id="navb" aria-expanded="false" aria-label="Menú">☰</button>
-  <div class="navl" id="navl" hidden><a href="./">🏠 Portada</a><a href="#sala">🎄 Sala</a><a href="#crear">🤳 Crear avatar</a><a href="#jugar">🎲 Mi celular</a><a href="#tablero">🗺️ Tablero</a></div></nav>
+  <div class="navl" id="navl" hidden><a href="./">🏠 Portada</a><a href="#sala">🎄 Sala</a><a href="#crear">🤳 Crear avatar</a><a href="#jugar">🎲 Mi celular</a><a href="#tablero">🗺️ Tablero</a><a href="#torneo">🏆 Torneo</a></div></nav>
 <div class="gate" id="gate">
   <form class="card gCard" id="gateForm">
     <h1 class="cartel"><span>Xrismas Party</span><i class="nieveTop" aria-hidden="true"></i></h1>
@@ -557,6 +558,7 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 </section>
 
 <!-- PROYECTOR: TABLERO -->
+<section class="view tor" id="v-torneo" hidden><div id="torRoot" style="display:contents"></div></section>
 <section class="view boardwrap" id="v-tablero" hidden>
   <div class="track" id="track">
     <svg id="tsvg" viewBox="-320 -211 1920 1202" aria-hidden="true"></svg>
@@ -1135,12 +1137,13 @@ async function playMove(m){
 let view = "crear";
 function route(){
   const h = location.hash.replace("#", "") || location.pathname.split("/").filter(Boolean).pop();
-  view = ["crear", "jugar", "sala", "tablero"].includes(h) ? h : (myId() ? "jugar" : "sala");
-  ["crear", "jugar", "sala", "tablero"].forEach(v => $("v-" + v).hidden = v !== view);
+  view = ["crear", "jugar", "sala", "tablero", "torneo"].includes(h) ? h : (myId() ? "jugar" : "sala");
+  ["crear", "jugar", "sala", "tablero", "torneo"].forEach(v => $("v-" + v).hidden = v !== view);
   document.body.classList.toggle("anim", view === "sala");
   if (view === "tablero") { shownSeq = state.started ? (state.seq || 0) : null; renderTrack(); }
   if (view === "sala") renderLobby();
   if (view === "jugar") renderJugar();
+  if (view === "torneo" && window.torneoRender) window.torneoRender();
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
@@ -1276,7 +1279,7 @@ async function wally(src, txt, ref){
 (function(){
   const TD = "http://localhost:9980";
   const GRUPOS = [
-    ["🏆 Competencia", "Juegos con puntaje y ranking", [
+    ["🏆 Competencia", "Torneo por equipos con llave y podio", [
       ["burbujas", "⭐", "Atrapá estrellas", "Pellizcá las estrellas antes de que se escapen"],
       ["repasa", "✏️", "Repasá la línea", "2 jugadores: repasá el dibujo navideño"]
     ]],
@@ -1302,7 +1305,7 @@ async function wally(src, txt, ref){
       b.innerHTML = "<b></b><span></span><small></small>";
       b.querySelector("b").textContent = ico; b.querySelector("span").textContent = nom;
       b.querySelector("small").textContent = pronto ? "Muy pronto" : ayuda;
-      b.onclick = () => abrir(id, nom);
+      b.onclick = () => (id === "repasa" || id === "burbujas") && window.torneoIr ? (cerrar(), window.torneoIr(id)) : abrir(id, nom);
       grid.appendChild(b);
     });
   });
@@ -1335,5 +1338,6 @@ async function wally(src, txt, ref){
   window.addEventListener("hashchange", ver); ver();
 })();
 </script>
+<script src="torneo.js?v=1"></script>
 </body>
 </html>
