@@ -211,27 +211,19 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 .fxcapa{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 .fxcapa i{position:absolute;top:-10%;font-style:normal;animation:caer 3s linear infinite}
 @keyframes caer{to{transform:translateY(120vh) rotate(360deg)}}
-.track.fx-acido{animation:respira 1.6s ease-in-out infinite,arcoiris 3s linear infinite;filter:url(#derretir)}
-.track.fx-acido .tkw.turn{animation:derrite 6s ease-in forwards}
-@keyframes derrite{0%{transform:translate(-50%,-90%)}60%{transform:translate(-50%,-60%) scale(1.3,.55) skewX(12deg)}100%{transform:translate(-50%,-30%) scale(1.8,.15);filter:blur(2px) hue-rotate(200deg)}}
-@keyframes respira{50%{transform:scale(1.04) rotate(1deg)}}
-@keyframes arcoiris{to{filter:url(#derretir) hue-rotate(360deg) saturate(2)}}
+.tkw.derretido .mini{animation:derrite 4s ease-in forwards;transform-origin:50% 100%}
+@keyframes derrite{0%{transform:none}50%{transform:scale(1.25,.6) skewX(10deg);filter:hue-rotate(90deg)}100%{transform:scale(1.9,.18);filter:hue-rotate(220deg) saturate(2) blur(.5px)}}
+.tkw.derretido::after{content:"🫠";position:absolute;left:50%;bottom:-.5vw;transform:translateX(-50%);font-size:2vw}
 .track.fx-bajon .tkw.turn{animation:mastica .3s ease-in-out infinite}
 @keyframes mastica{50%{transform:translate(-50%,-90%) scale(1.1,.9)}}
-.track.fx-risa .tkw.turn{animation:rie .15s linear infinite}
 .track.fx-risa .fxcapa i{animation:sube 2s ease-out infinite;top:auto;bottom:-10%}
 @keyframes rie{50%{transform:translate(-50%,-90%) rotate(8deg) translateY(-6%)}}
 @keyframes sube{to{transform:translateY(-110vh) scale(1.6);opacity:0}}
-.track.fx-lento{filter:saturate(.4) blur(1px) sepia(.4);transition:filter 2s}
+.track.fx-lento{filter:sepia(.5) saturate(.6) blur(1.5px);transition:filter 3s}
+.track.fx-lento *{animation-duration:25s!important;transition-duration:4s!important}
 .track.fx-lento .tkw.turn{animation:lento 3s ease-in-out infinite}
 .track.fx-lento .fxcapa i{animation:sube 5s ease-out infinite;top:auto;bottom:10%;opacity:.8}
 @keyframes lento{50%{transform:translate(-50%,-85%) rotate(-6deg)}}
-.track.fx-paranoia{animation:tiembla .12s linear infinite}
-.track.fx-paranoia::after{content:"";position:absolute;inset:0;z-index:19;background:radial-gradient(circle,transparent 30%,rgba(0,0,0,.85) 75%);pointer-events:none}
-@keyframes tiembla{50%{transform:translate(.3vw,-.2vw)}}
-.perseguidor{position:absolute;bottom:5%;left:-20%;font-size:12vw;animation:persigue 6s ease-in-out forwards}
-.perseguidor video{width:22vw;border-radius:50%;aspect-ratio:1;object-fit:cover;border:.4vw solid #3c3;filter:drop-shadow(0 0 2vw #6f6)}
-@keyframes persigue{0%{left:-20%}40%{left:40%;transform:scale(1.4)}60%{left:30%;transform:scale(1.2) rotate(-10deg)}100%{left:110%;transform:scale(2)}}
 .track.fx-bueno{animation:arco2 2s linear infinite}
 .track.fx-bueno .tkw.turn{animation:flota 2s ease-in-out infinite}
 @keyframes arco2{to{filter:hue-rotate(360deg) saturate(1.6) brightness(1.15)}}
@@ -442,6 +434,7 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 .wref img{width:12vw;max-height:30vh;object-fit:contain}
 .wally video{max-width:100%;max-height:80%;object-fit:contain;border-radius:.6vw}
 .wally p{margin:0;font:800 1.6vw Poppins,sans-serif;color:var(--ink)}
+.zoomx .zwin{width:70%;height:78%;overflow:hidden;border:.3vw solid var(--ink);border-radius:1vw;background:#000}.zoomx img{width:100%;height:100%;object-fit:contain;transform:scale(14);transition:transform 12s cubic-bezier(.25,.5,.45,1)}.zoomx img.lejos{transform:scale(1)}
 .wally .wt.below{position:static;font-size:4.5vw;animation:none}
 .wally .wt{position:absolute;top:1vw;right:1.4vw;font:900 5vw Poppins,sans-serif;color:var(--frame);-webkit-text-stroke:.2vw var(--ink);animation:wt 1s ease-in-out infinite}
 @keyframes wt{50%{transform:scale(1.2)}}
@@ -911,14 +904,13 @@ const OBJ_ICON = { campana: "⭐", estrella: "⭐", galleta: "⭐" };
 const OBJ_NAME = { campana: "una estrella", estrella: "una estrella", galleta: "una estrella" };
 const POZO = 10, GRINCH = 25;
 const objsOf = id => { const o = (state.obj && state.obj[id]) || []; return anim && anim.id === id && anim.hide ? o.filter(x => !anim.hide.includes(x)) : o; };
-const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🦺 Encontrá al guardia de seguridad. ¡Tenés 10 segundos!","🔍 Zoom extremo: adiviná qué objeto navideño es antes de que se aleje.","🐶 Encontrá al perro con gorro. ¡Tenés 10 segundos!","⛸️ Encontrá al que se cayó patinando. ¡Tenés 10 segundos!","🍕 Encontrá al chico de las pizzas. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná las pelis navideñas: decí todas las que reconozcas.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!","🌀 ¡Mal viaje de ácido! Te derretís… perdés el próximo turno mientras volvés a tu forma.","🍕 ¡El bajón! Te agarró hambre: retrocedé 2 casillas o traé algo para picar para todos.","😂 ¡Risa floja! Decí «tres tristes tigres tragaban turrón» sin reírte. Si te reís, perdés el turno.","🐢 Te pegó el porro de Papá Noel: en tu próximo turno, si sale más de 3, contás solo 3.","👀 ¡Paranoia! El Grinch te persigue: gritá «¡NO ESTOY DURO!» antes de 5 segundos o perdés una estrella.","🌈 ¡Buen viaje! Todo es hermoso: avanzá 3 casillas flotando."];
+const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🦺 Encontrá al guardia de seguridad. ¡Tenés 10 segundos!","🔍 Zoom extremo: ¿qué es esto? Adiviná antes de que se aleje.","🐶 Encontrá al perro con gorro. ¡Tenés 10 segundos!","⛸️ Encontrá al que se cayó patinando. ¡Tenés 10 segundos!","🍕 Encontrá al chico de las pizzas. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná las pelis navideñas: decí todas las que reconozcas.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!","🌀 ¡Mal viaje de ácido! Te derretís… perdés el próximo turno mientras volvés a tu forma.","🍕 ¡El bajón! Te agarró hambre: retrocedé 2 casillas o traé algo para picar para todos.","😂 ¡Risa floja! Decí «tres tristes tigres tragaban turrón» sin reírte. Si te reís, perdés el turno.","🐢 Te pegó el porro de Papá Noel: todo va muuuuy leeento… perdés el próximo turno.","🌈 ¡Buen viaje! Todo es hermoso: avanzá 3 casillas flotando."];
 if (FAMILIA) Object.assign(PRUEBAS, {
   1: "🥤 Brindo por…: decí por qué brindás ¡y todos chocan sus vasos de jugo!",
   12: "🫠 ¡Te derretiste como un muñeco de nieve al sol! Perdés el próximo turno mientras te volvés a armar.",
   13: "🍪 ¡Hambre navideña! Retrocedé 2 casillas o compartí una galletita con alguien.",
-  15: "😴 ¡Te dio sueño como a Papá Noel! En tu próximo turno, si sale más de 3, contás solo 3.",
-  16: "👀 ¡El Grinch te persigue! Gritá «¡FELIZ NAVIDAD!» antes de 5 segundos o perdés una estrella.",
-  17: "✨ ¡Magia navideña! Todo brilla: avanzá 3 casillas volando."
+  15: "😴 ¡Te dio sueño como a Papá Noel! Todo va muuuy leeento… perdés el próximo turno.",
+  16: "✨ ¡Magia navideña! Todo brilla: avanzá 3 casillas volando."
 });
 const C2 = FAMILIA ? "pruebas/collage-2-fam.jpg" : "pruebas/collage-2.jpg";
 const PRUEBA_IMG = { 2: C2, 4: C2, 5: C2, 6: C2, 11: "video/grinch.mp4" };
@@ -1129,6 +1121,8 @@ function renderTrack(){
       t.appendChild(mini(p)); const tag = document.createElement("div"); tag.className = "tkname"; t.appendChild(tag);
       lay.appendChild(t); TOK[id] = t;
     }
+    if (DERRETIDOS[id] != null && !anim && curId() === id && (state.seq || 0) > DERRETIDOS[id]) delete DERRETIDOS[id];
+    t.classList.toggle("derretido", DERRETIDOS[id] != null);
     t.classList.toggle("turn", id === cid);
     t.style.left = ((c.x + 320) / 19.2 + (k - 1) * 2.5 - 1.25) + "%"; t.style.top = (c.y + 211) / 12.02 + "%"; t.classList.toggle("alto", (c.y + 211) / 12.02 < 20);
     { const n = objsOf(id).length, tg = t.querySelector(".tkname"); tg.innerHTML = [0, 1, 2].map(i => `<span class="${i < n ? "on" : ""}">★</span>`).join(""); tg.setAttribute("aria-label", n + " de 3 estrellas"); }
@@ -1172,7 +1166,7 @@ async function playMove(m){
   if (m.kind === "faltan") { const mo = objsOf(m.id); const falta = (3 - mo.length) + " ⭐";
     await show("¡Te faltan estrellas!", `${nm} llegó a la meta sin ${falta}. Vuelve a buscar la que le falta.`, 4500); }
   anim.cell = m.to; renderTrack(); await wait(250);
-  if (m.kind === "test") await correrPrueba((m.p || 0) % PRUEBAS.length, nm, p, m.seq || 0);
+  if (m.kind === "test") await correrPrueba((m.p || 0) % PRUEBAS.length, nm, p, m.seq || 0, m.id);
   if (m.kind === "pozo") await show("☃️ ¡Muñeco de nieve!", `${nm} se queda congelado y pierde el próximo turno.`, 4000);
   if (m.kind === "grinch") await show("💚 ¡El Grinch!", m.lost ? `Le robó ${OBJ_ICON[m.lost]} ${OBJ_NAME[m.lost]} a ${nm}. ¡A buscarla de nuevo!` : `Quiso robarle a ${nm}, pero no tenía estrellas.`, 4500);
   if (m.skipped && m.skipped.length) { const ns = m.skipped.map(id => (byId(id) || {}).nombre || "").join(", "); await show("☃️ Turno perdido", `${ns} sigue congelado y pierde este turno.`, 3000); }
@@ -1209,7 +1203,7 @@ $("navb").onclick = () => { const l = $("navl"); l.hidden = !l.hidden; $("navb")
 $("navl").addEventListener("click", () => { $("navl").hidden = true; });
 $("probarBtn").onclick = () => { $("navl").hidden = true; const l = $("probarLista"); l.innerHTML = "";
   PRUEBAS.forEach((t, k) => { const b = document.createElement("button"); b.textContent = (k + 1) + ". " + t.slice(0, 60);
-    b.onclick = async () => { $("probar").hidden = true; location.hash = "#tablero"; await wait(400); await correrPrueba(k, "Prueba", null, k); }; l.appendChild(b); });
+    b.onclick = async () => { $("probar").hidden = true; location.hash = "#tablero"; await wait(400); await correrPrueba(k, "Prueba", null, k, (state && state.started && curId()) || null); }; l.appendChild(b); });
   $("probar").hidden = false; };
 $("probarCerrar").onclick = () => { $("probar").hidden = true; };
 
@@ -1268,7 +1262,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261217-2040";
+const BUILD = "b20261217-2130";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1280,24 +1274,34 @@ function setDie(el, v){ el.innerHTML = ""; if (!PIPS[v]) { const q = document.cr
 
 /* Prueba "buscando a Wally": imagen grande + cuenta regresiva de 5 s */
 
-async function viaje(k){
-  const tr = $("track"), fx = ["acido","bajon","risa","lento","paranoia","bueno"][k - 12];
+const DERRETIDOS = {};
+async function viaje(k, id){
+  const tr = $("track"), fx = ["acido","bajon","risa","lento","bueno"][k - 12];
+  if (fx === "acido") { if (id) { DERRETIDOS[id] = (state && state.seq) || 0; renderTrack(); } await wait(4500); return; }
   tr.className = "track fx-" + fx;
   const capa = document.createElement("div"); capa.className = "fxcapa"; tr.appendChild(capa);
-  const emo = (FAMILIA ? { bajon: "🍪🥛🍰🍩🍫🍬🧁", risa: "😂🤣😹😆", lento: "💤😴🌙", paranoia: "👀", bueno: "🌈✨🦄⭐💫🎁", acido: "☃️💧❄️🫠" } : { bajon: "🍕🍟🌮🍩🍫🧀🍪🌭", risa: "😂🤣😹😆", lento: "💨☁️💨", paranoia: "👀", bueno: "🌈✨🦄🍄⭐💫", acido: "🫠🌀👁️🍄" })[fx];
-  const n = fx === "paranoia" ? 0 : 40;
-  for (let i = 0; i < n; i++) { const e = document.createElement("i"); e.textContent = [...emo][i % [...emo].length];
+  const emo = (FAMILIA ? { bajon: "🍪🥛🍰🍩🍫🍬🧁", lento: "💤😴🌙", bueno: "🌈✨🦄⭐💫🎁" } : { bajon: "🍕🍟🌮🍩🍫🧀🍪🌭", lento: "💨☁️💨", bueno: "🌈✨🦄🍄⭐💫" })[fx];
+  for (let i = 0; i < 40; i++) { const e = document.createElement("i"); e.textContent = [...emo][i % [...emo].length];
     e.style.left = Math.random() * 100 + "%"; e.style.animationDelay = (Math.random() * 3) + "s"; e.style.fontSize = (2 + Math.random() * 3) + "vw"; capa.appendChild(e); }
-  if (fx === "paranoia") { const g = document.createElement("b"); g.className = "perseguidor"; g.innerHTML = "<video src='video/grinch.mp4' autoplay muted loop playsinline></video>"; capa.appendChild(g); }
-  await wait(6000); capa.remove();
+  await wait(fx === "lento" ? 9000 : 6000); capa.remove(); tr.className = "track";
 }
-async function correrPrueba(k, nm, p, seq){
+async function zoomExtremo(src){
+  const w = document.createElement("div"); w.className = "wally zoomx";
+  w.innerHTML = `<div class="zwin"><img alt=""></div><b class="wt">12</b><p>🔍 ¿Qué es esto? ¡Gritalo antes de que se aleje!</p>`;
+  const im = w.querySelector("img"); im.src = src;
+  im.style.transformOrigin = (15 + Math.random() * 70) + "% " + (25 + Math.random() * 60) + "%";
+  $("track").appendChild(w); await wait(50); im.classList.add("lejos");
+  const wt = w.querySelector(".wt"); for (let i = 12; i > 0; i--) { wt.textContent = i; await wait(1000); }
+  wt.textContent = "⏰"; await wait(2500); w.remove();
+}
+async function correrPrueba(k, nm, p, seq, id){
   const show = async (title, text, ms) => { card(p, title, text); await wait(ms); $("ov").hidden = true; };
     if (PRUEBA_IMG[k]) { await show("★ Prueba para " + nm, PRUEBAS[k], 3000); await wally(PRUEBA_IMG[k], PRUEBAS[k], PRUEBA_REF[k]); }
     else if (k === 8) { await show("★ Prueba para " + nm, "🎬 ¿Cuántas pelis navideñas reconocés? Decí los nombres en voz alta. ¡Tenés 20 segundos!", 3500);
       await pelis("pruebas/pelis.jpg", "🎬 ¿Qué pelis son? ¡Decilas en voz alta!", 20); await pelis("pruebas/pelis-nombres.jpg", "✅ Las respuestas", 0, 7000); }
     else if (k === 9 || k === 10) { const q = TRIVIA[(seq * 7 + k) % TRIVIA.length]; card(p, "🧠 Trivia para " + nm, q[0]); await wait(12000); card(p, "🧠 Respuesta", q[1]); await wait(4000); $("ov").hidden = true; }
-    else if (k >= 12) { await viaje(k); await show("★ Prueba para " + nm, PRUEBAS[k], 7000); $("track").className = "track"; }
+    else if (k === 3) { await show("★ Prueba para " + nm, PRUEBAS[k], 3500); await zoomExtremo(C2); }
+    else if (k >= 12 && k !== 14) { await show("★ Prueba para " + nm, PRUEBAS[k], 5000); await viaje(k, id); }
     else await show("★ Prueba para " + nm, PRUEBAS[k], 7000);
 }
 async function pelis(src, txt, seg, extra){
