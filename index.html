@@ -201,6 +201,7 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 .gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg);
   background-image:radial-gradient(rgba(255,255,255,.14) 1.5px,transparent 2px);background-size:26px 26px;padding:16px}
 .gate .card{width:min(460px,100%);text-align:center}
+.modo{display:flex;gap:8px;margin-top:14px}.modo button{flex:1;font:800 1rem Poppins,sans-serif;padding:10px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}.modo button.on{background:var(--frame);color:#fff}
 .gate{overflow:auto;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:center;gap:40px}
 .gate[hidden]{display:none!important}
 .gQR{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
@@ -302,6 +303,7 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 :root{--bg:#1B4C63;--bg-dk:#2B2420;--panel:#FBF1DE;--frame:#D9352B;--frame-dk:#2B2420;--ink:#2B2420;--gold:#F6B934;--gold-dk:#C98A14;--snow:#F3E9D6;
   --wood:#8A5A3C;--wood-dk:#6B4428;--pixel:"Poppins","Trebuchet MS",system-ui,sans-serif;--body:"Poppins",system-ui,sans-serif}
 body{background:url("fondo.webp?v=2") center top/max(100%,1000px) auto no-repeat #F6EEDC}
+html.familia body{background-image:url("fondo_fam.webp")}
 .snow{opacity:.35}
 h1{display:table;margin:0 auto;position:relative;color:var(--ink);text-shadow:none;background:var(--panel);border:4px solid var(--ink);border-radius:6px;
   padding:.1em .8em .15em;font-weight:900;letter-spacing:-.01em;box-shadow:0 5px 0 rgba(43,36,32,.35)}
@@ -384,6 +386,7 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 #tsvg .bnSnow{animation:nieveTop 10s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#tsvg .bannerG,#tsvg .bnSnow{animation:none}}
 /* Santa: ciclo de 26 s: porro (0-38%), vino (52-80%); Zzz solo si se aburre */
+#tsvg .santaFx{display:none}
 #tsvg .porro{opacity:0;animation:porro 22s ease-in-out infinite}
 @keyframes porro{0%,3%{opacity:0}8%,55%{opacity:1}62%,100%{opacity:0}}
 #tsvg .brasa{animation:brasa 1.8s ease-in-out infinite}
@@ -459,6 +462,7 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
     <input id="clave" type="text" autocomplete="off" autocapitalize="characters" placeholder="••••••••">
     <button class="btn main big gBtn" type="submit">¡Entrar a la fiesta!</button>
     <p class="msg" id="gateErr" aria-live="polite"></p>
+    <div class="modo" role="group" aria-label="Modo de juego"><button type="button" data-modo="adultos">🔞 Adultos</button><button type="button" data-modo="familia">👨‍👩‍👧 Familia</button></div>
   </form>
   <aside class="gQR"><p class="qrBubble">¡Escaneame con el celu!</p><div class="qrSign"><span class="qrTape"></span><div id="qr2" aria-label="Código QR para unirse"></div><span class="qrTape r"></span></div><p class="qrUrl" id="qrUrl2"></p><p class="gKey">Clave: <b id="keyShow2"></b></p></aside>
 </div>
@@ -611,6 +615,10 @@ const $ = id => document.getElementById(id);
 const CFG = window.XRISMAS_CONFIG || {};
 const CLAVE = String(CFG.clave || "XMAS2026").trim().toUpperCase();
 const ls = { get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} } };
+{ const q = new URLSearchParams(location.search).get("modo"); if (q === "familia" || q === "adultos") ls.set("xrismas-modo", q); }
+const FAMILIA = ls.get("xrismas-modo") === "familia";
+const ARBOL = FAMILIA ? "pino.webp" : "arbol.webp";
+if (FAMILIA) document.documentElement.classList.add("familia");
 
 /* ---------- Catálogo ---------- */
 const C = {
@@ -902,7 +910,16 @@ const OBJ_NAME = { campana: "una estrella", estrella: "una estrella", galleta: "
 const POZO = 10, GRINCH = 25;
 const objsOf = id => { const o = (state.obj && state.obj[id]) || []; return anim && anim.id === id && anim.hide ? o.filter(x => !anim.hide.includes(x)) : o; };
 const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🦺 Encontrá al guardia de seguridad. ¡Tenés 10 segundos!","🔍 Zoom extremo: adiviná qué objeto navideño es antes de que se aleje.","🐶 Encontrá al perro con gorro. ¡Tenés 10 segundos!","⛸️ Encontrá al que se cayó patinando. ¡Tenés 10 segundos!","🍕 Encontrá al chico de las pizzas. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná la peli navideña: mirá la imagen y decí cuál es.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!","🌀 ¡Mal viaje de ácido! Te derretís… perdés el próximo turno mientras volvés a tu forma.","🍕 ¡El bajón! Te agarró hambre: retrocedé 2 casillas o traé algo para picar para todos.","😂 ¡Risa floja! Decí «tres tristes tigres tragaban turrón» sin reírte. Si te reís, perdés el turno.","🐢 Te pegó el porro de Papá Noel: en tu próximo turno, si sale más de 3, contás solo 3.","👀 ¡Paranoia! El Grinch te persigue: gritá «¡NO ESTOY DURO!» antes de 5 segundos o perdés una estrella.","🌈 ¡Buen viaje! Todo es hermoso: avanzá 3 casillas flotando."];
-const PRUEBA_IMG = { 2: "pruebas/collage-2.jpg", 4: "pruebas/collage-2.jpg", 5: "pruebas/collage-2.jpg", 6: "pruebas/collage-2.jpg", 11: "video/grinch.mp4" };
+if (FAMILIA) Object.assign(PRUEBAS, {
+  1: "🥤 Brindo por…: decí por qué brindás ¡y todos chocan sus vasos de jugo!",
+  12: "🫠 ¡Te derretiste como un muñeco de nieve al sol! Perdés el próximo turno mientras te volvés a armar.",
+  13: "🍪 ¡Hambre navideña! Retrocedé 2 casillas o compartí una galletita con alguien.",
+  15: "😴 ¡Te dio sueño como a Papá Noel! En tu próximo turno, si sale más de 3, contás solo 3.",
+  16: "👀 ¡El Grinch te persigue! Gritá «¡FELIZ NAVIDAD!» antes de 5 segundos o perdés una estrella.",
+  17: "✨ ¡Magia navideña! Todo brilla: avanzá 3 casillas volando."
+});
+const C2 = FAMILIA ? "pruebas/collage-2-fam.jpg" : "pruebas/collage-2.jpg";
+const PRUEBA_IMG = { 2: C2, 4: C2, 5: C2, 6: C2, 11: "video/grinch.mp4" };
 const PRUEBA_REF = { 2: "pruebas/ref-c2-guardia.jpg", 4: "pruebas/ref-c2-perro.jpg", 5: "pruebas/ref-c2-patinador.jpg", 6: "pruebas/ref-c2-pizzas.jpg" };
 const TRIVIA = [["¿De qué color era originalmente el traje de Papá Noel antes de la publicidad de Coca-Cola?","Verde"],["¿Cuántos renos tiene Papá Noel (sin contar a Rudolph)?","8"],["¿En qué país nació la tradición del árbol de Navidad?","Alemania"],["¿Cómo se llama el muñeco de nieve de Frozen?","Olaf"],["¿Qué se esconde en la rosca de Reyes?","Un muñequito (el niño Jesús) o un haba"],["¿Cómo se llama el reno de nariz roja?","Rudolph"],["¿En qué ciudad vive Kevin en «Mi pobre angelito 2»… perdido?","Nueva York"],["¿Qué fruta seca no puede faltar en el pan dulce?","Las pasas"],["¿Cuál es el nombre de Papá Noel en Italia?","Babbo Natale"],["¿Qué animal acompaña al Grinch?","Su perro Max"]];
 const myId = () => ls.get("xrismas-yo");
@@ -1012,9 +1029,9 @@ function buildTrack(){
   const NS = "http://www.w3.org/2000/svg", INK = "#1E1E1E";
   const el = (t, a, parent) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (parent || svg).appendChild(e); return e; };
   /* tablero en capas: fondo, árboles animados, camino+Santa, árbol de adelante */
-  el("image", { href: "tablero_a.webp?v=2", x: -320, y: -211, width: 1920, height: 1202, preserveAspectRatio: "none" });
+  el("image", { href: FAMILIA ? "tablero_a_fam.webp" : "tablero_a.webp?v=2", x: -320, y: -211, width: 1920, height: 1202, preserveAspectRatio: "none" });
   const tree = (x, y, w, h, i) => { const g = el("g", { class: "tree", style: `animation-delay:${-i * 1.3}s` });
-    el("image", { href: "arbol.webp", x, y, width: w, height: h, preserveAspectRatio: "none" }, g);
+    el("image", { href: ARBOL, x, y, width: w, height: h, preserveAspectRatio: "none" }, g);
     const c = el("g", { class: "cap", filter: "url(#snowSoft)", style: `animation-delay:${-i * 1.3}s` }, g);
     /* montoncitos de nieve sobre las ramas: grupos de bolitas con borde suave */
     [[.5,.06,.07],[.4,.22,.1],[.6,.24,.1],[.3,.42,.12],[.7,.44,.12],[.22,.62,.13],[.78,.64,.13],[.5,.5,.08]].forEach(([px, py, sp], k) => {
@@ -1182,7 +1199,9 @@ window.addEventListener("hashchange", route);
 
 /* ---------- Portada y QR ---------- */
 $("keyShow").textContent = CLAVE;
-const joinUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "#crear"; $("qrUrl").textContent = joinUrl.replace(/^https?:\/\//, "");
+document.querySelectorAll(".modo button").forEach(b => { b.classList.toggle("on", (b.dataset.modo === "familia") === FAMILIA);
+  b.onclick = () => { ls.set("xrismas-modo", b.dataset.modo); location.replace(location.pathname + "?modo=" + b.dataset.modo); }; });
+const joinUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + (FAMILIA ? "?modo=familia" : "?modo=adultos") + "#crear"; $("qrUrl").textContent = joinUrl.replace(/^https?:\/\//, "");
 $("qrUrl2").textContent = $("qrUrl").textContent; $("keyShow2").textContent = CLAVE;
 try { if (window.QRCode) new QRCode($("qr2"), { text: joinUrl, width: 320, height: 320, colorDark: "#1F3B2C", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
 try { if (window.QRCode) new QRCode($("qr"), { text: joinUrl, width: 320, height: 320, colorDark: "#1F3B2C", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M }); else $("qr").textContent = location.origin; } catch (e) {}
@@ -1224,7 +1243,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
   const T = [["left:-3vw", 38], ["left:9vw", 22], ["right:-3vw", 42], ["right:10vw", 24]];
   T.forEach(([pos, vh], i) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 100 137"); s.setAttribute("style", `${pos};height:min(${vh}vh,${Math.round(vh * .9)}vw)`);
     const g = document.createElementNS(NS, "g"); g.setAttribute("class", "tree"); g.style.animationDelay = (-i * 2.1) + "s";
-    const im = document.createElementNS(NS, "image"); im.setAttribute("href", "arbol.webp"); im.setAttribute("width", 100); im.setAttribute("height", 137); g.appendChild(im);
+    const im = document.createElementNS(NS, "image"); im.setAttribute("href", ARBOL); im.setAttribute("width", 100); im.setAttribute("height", 137); g.appendChild(im);
     const c = document.createElementNS(NS, "g"); c.setAttribute("class", "cap"); c.style.animationDelay = (-i * 2.1) + "s";
     [[.5,.06,.07],[.4,.22,.1],[.6,.24,.1],[.3,.42,.12],[.7,.44,.12],[.22,.62,.13],[.78,.64,.13],[.5,.5,.08]].forEach(([px, py, sp], k) => {
       for (let j = 0; j < 4; j++) { const r = 100 * (.022 + ((k * 7 + j * 3) % 5) * .006), e = document.createElementNS(NS, "circle");
@@ -1244,7 +1263,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261217-1900";
+const BUILD = "b20261217-2000";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1260,7 +1279,7 @@ async function viaje(k){
   const tr = $("track"), fx = ["acido","bajon","risa","lento","paranoia","bueno"][k - 12];
   tr.className = "track fx-" + fx;
   const capa = document.createElement("div"); capa.className = "fxcapa"; tr.appendChild(capa);
-  const emo = { bajon: "🍕🍟🌮🍩🍫🧀🍪🌭", risa: "😂🤣😹😆", lento: "💨☁️💨", paranoia: "👀", bueno: "🌈✨🦄🍄⭐💫", acido: "🫠🌀👁️🍄" }[fx];
+  const emo = (FAMILIA ? { bajon: "🍪🥛🍰🍩🍫🍬🧁", risa: "😂🤣😹😆", lento: "💤😴🌙", paranoia: "👀", bueno: "🌈✨🦄⭐💫🎁", acido: "☃️💧❄️🫠" } : { bajon: "🍕🍟🌮🍩🍫🧀🍪🌭", risa: "😂🤣😹😆", lento: "💨☁️💨", paranoia: "👀", bueno: "🌈✨🦄🍄⭐💫", acido: "🫠🌀👁️🍄" })[fx];
   const n = fx === "paranoia" ? 0 : 40;
   for (let i = 0; i < n; i++) { const e = document.createElement("i"); e.textContent = [...emo][i % [...emo].length];
     e.style.left = Math.random() * 100 + "%"; e.style.animationDelay = (Math.random() * 3) + "s"; e.style.fontSize = (2 + Math.random() * 3) + "vw"; capa.appendChild(e); }
