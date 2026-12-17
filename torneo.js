@@ -25,7 +25,7 @@
     ["🏆", "El equipo con más puntos pasa de ronda en la llave hasta la gran final."]
   ];
   // formas de Repasá la línea por dificultad: 0 estrella, 1 árbol, 2 campana, 3 bastón, 4 muñeco, 5 bola
-  const FORMAS = [[5, 0], [1, 3], [2, 4]];
+  const FORMAS = [[3, 5], [0, 2], [1, 4]];   // fácil: bastón (corto) o bola · media: estrella o campana · difícil: árbol o muñeco (los más largos)
   const DIFI = ["Fácil", "Media", "Difícil"];
   const COLORES = [["#E8352F", [.91, .21, .18]], ["#4CC38A", [.30, .76, .54]], ["#F2C14E", [.95, .76, .31]], ["#6FB6F2", [.44, .71, .95]],
                    ["#B07CE8", [.69, .49, .91]], ["#F28AC1", [.95, .54, .76]], ["#FF9F40", [1, .62, .25]], ["#2FB5B5", [.18, .71, .71]]];
