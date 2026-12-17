@@ -14,7 +14,8 @@
     burbujas: { nombre: "Atrapá estrellas", ico: "⭐", reglas: [
       ["⭐", "<b>Pellizcá</b> (índice + pulgar) las estrellas antes de que se escapen por arriba."],
       ["🔥", "Si atrapás varias seguidas hacés <b>combo</b> y valen más."],
-      ["⏱️", "<b>30 segundos</b> por turno. Pellizcá para empezar."]
+      ["⏱️", "<b>30 segundos</b> por turno. Pellizcá para empezar y llega la cuenta 3, 2, 1."],
+      ["💨", "Cada estrella que se escapa: <b>−5</b>. ¡Se puede quedar en negativo!"]
     ]}
   };
   const REGLAS_COMUNES = [
