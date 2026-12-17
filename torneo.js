@@ -8,7 +8,8 @@
     repasa: { nombre: "Repasá la línea", ico: "✏️", reglas: [
       ["✏️", "Repasá el dibujo navideño con la punta del índice. <b>Pellizcá</b> para empezar."],
       ["⏱️", "Cuanto más tiempo y más prolijo vayas sobre la línea, <b>más puntos</b>."],
-      ["❌", "Salirte de la línea <b>resta puntos</b>: −5 cada vez que te salís, y también resta mientras pintás afuera."]
+      ["❌", "Salirte de la línea <b>resta puntos</b>: −5 cada vez que te salís, y también resta mientras pintás afuera."],
+      ["⚠️", "Si no terminás de repasar todo el dibujo: <b>−50</b>. ¡Se puede quedar en negativo!"]
     ]},
     burbujas: { nombre: "Atrapá estrellas", ico: "⭐", reglas: [
       ["⭐", "<b>Pellizcá</b> (índice + pulgar) las estrellas antes de que se escapen por arriba."],
@@ -217,7 +218,7 @@
       if (!T.esperando) { clearInterval(sondeo); return; }
       let s; try { s = await pedir("/estado"); } catch (e) { return; }
       const res = s.resultado;
-      if (res && res.id === T.esperando.id) anotar(Math.max(0, Math.round(res.puntos || 0)), res.salidas || 0);
+      if (res && res.id === T.esperando.id) anotar(Math.round(res.puntos || 0), res.salidas || 0);
     }, 800);
   }
   function anotar(pts, salidas){
@@ -270,7 +271,7 @@
       if (T.ultimo && T.ultimo.r === c.r && T.ultimo.i === c.i) {
         const u = T.ultimo, ue = T.equipos[c.m.eq[u.s]];
         der.appendChild(el("div", "meta", "Último turno · " + ue.nombre));
-        der.appendChild(el("div", "pts", "+" + u.pts));
+        der.appendChild(el("div", "pts", (u.pts >= 0 ? "+" : "−") + Math.abs(u.pts)));
       }
       der.appendChild(el("div", "meta", T.esperando ? "Jugando ahora" : "Le toca a"));
       if (t2.p) der.appendChild(mini(t2.p));
