@@ -7,7 +7,7 @@
   const JUEGOS = {
     repasa: { nombre: "Repasá la línea", ico: "✏️", reglas: [
       ["✏️", "Repasá el dibujo navideño con la punta del índice. <b>Pellizcá</b> para empezar."],
-      ["⏱️", "Cuanto más tiempo y más prolijo vayas sobre la línea, <b>más puntos</b>."],
+      ["🔍", "Al final pasa un <b>láser</b> que revisa cuánto del dibujo repasaste y qué tan prolijo. Si lo terminás antes, sumás puntos por el tiempo que sobra."],
       ["❌", "Salirte de la línea <b>resta puntos</b>: −5 cada vez que te salís, y también resta mientras pintás afuera."],
       ["⚠️", "Si no terminás de repasar todo el dibujo: <b>−50</b>. ¡Se puede quedar en negativo!"]
     ]},
@@ -315,7 +315,8 @@
   }
   async function prepararTouch(){
     cargaTouch = "cargando"; render();
-    try { await touchListo(); cargaTouch = "ok"; } catch (e) { cargaTouch = "error"; }
+    // se cierra y se vuelve a abrir: así Touch carga siempre la última versión del juego
+    try { await pedir("/cerrar"); await espera(1200); await touchListo(); cargaTouch = "ok"; } catch (e) { cargaTouch = "error"; }
     if (visible() && T.fase === "reglas") render();
   }
   function vistaReglas(root){
