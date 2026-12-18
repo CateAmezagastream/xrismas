@@ -8,7 +8,7 @@
     repasa: { nombre: "Repasá la línea", ico: "✏️", reglas: [
       ["✏️", "Repasá el dibujo navideño con la punta del índice. <b>Pellizcá</b> para empezar."],
       ["🔍", "Al final pasa un <b>láser</b> que revisa cuánto del dibujo repasaste y qué tan prolijo. Si lo terminás antes, sumás puntos por el tiempo que sobra."],
-      ["❌", "Salirte de la línea <b>resta puntos</b>: −5 cada vez que te salís, y también resta mientras pintás afuera."],
+      ["❌", "¡No te salgas de la línea! <b>−25</b> cada vez que te salís, resta mientras pintás afuera, y el láser descuenta <b>hasta −400</b> por todo lo que quedó fuera."],
       ["⚠️", "Si no terminás de repasar todo el dibujo: <b>−50</b>. ¡Se puede quedar en negativo!"]
     ]},
     burbujas: { nombre: "Atrapá estrellas", ico: "⭐", reglas: [
