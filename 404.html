@@ -211,9 +211,9 @@ input[type=range]{width:100%;accent-color:var(--frame)}
 .fxcapa{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 .fxcapa i{position:absolute;top:-10%;font-style:normal;animation:caer 3s linear infinite}
 @keyframes caer{to{transform:translateY(120vh) rotate(360deg)}}
-.tkw.derretido .mini{animation:derrite 4s ease-in forwards;transform-origin:50% 100%}
-@keyframes derrite{0%{transform:none}50%{transform:scale(1.25,.6) skewX(10deg);filter:hue-rotate(90deg)}100%{transform:scale(1.9,.18);filter:hue-rotate(220deg) saturate(2) blur(.5px)}}
-.tkw.derretido::after{content:"🫠";position:absolute;left:50%;bottom:-.5vw;transform:translateX(-50%);font-size:2vw}
+.tkw.derretido .mini{animation:colores 1.2s linear infinite}
+@keyframes colores{to{filter:hue-rotate(360deg) saturate(2.2)}}
+.tkw.derretido::after{content:"🫠";position:absolute;left:62%;top:-1vw;font-size:2.6vw;animation:flota 1.8s ease-in-out infinite}
 .track.fx-bajon .tkw.turn{animation:mastica .3s ease-in-out infinite}
 @keyframes mastica{50%{transform:translate(-50%,-90%) scale(1.1,.9)}}
 .track.fx-risa .fxcapa i{animation:sube 2s ease-out infinite;top:auto;bottom:-10%}
@@ -1262,7 +1262,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261217-2130";
+const BUILD = "b20261218-1500";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
