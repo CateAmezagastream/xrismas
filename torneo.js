@@ -396,5 +396,9 @@
   // si entran avatares nuevos mientras se arman los equipos, se ven solos
   setInterval(() => { if (visible() && T.fase === "armar" && jugadores().length !== nPlayers && !document.activeElement.matches("input")) render(); }, 1500);
   window.torneoRender = () => { render(); if (T.fase === "reglas" && cargaTouch !== "ok") prepararTouch(); };
-  window.torneoIr = juego => { if (T.fase === "armar" && JUEGOS[juego]) { T.juego = juego; guardar(); } location.hash = "#torneo"; };
+  window.torneoIr = juego => {
+    if (JUEGOS[juego] && T.juego !== juego) { const eq = (T.equipos || []).map(e => ({ id: e.id, nombre: e.nombre, color: e.color, miembros: e.miembros }));
+      T = nuevoT(juego); T.equipos = eq; cargaTouch = ""; guardar(); }
+    if (location.hash === "#torneo") render(); else location.hash = "#torneo";
+  };
 })();

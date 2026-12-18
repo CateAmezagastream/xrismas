@@ -1263,7 +1263,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261218-1500";
+const BUILD = "b20261218-1520";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1428,6 +1428,6 @@ async function wally(src, txt, ref){
   window.addEventListener("hashchange", ver); ver();
 })();
 </script>
-<script src="torneo.js?v=6"></script>
+<script src="torneo.js?v=7"></script>
 </body>
 </html>
