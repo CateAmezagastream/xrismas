@@ -447,7 +447,7 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 <div class="snow" aria-hidden="true"></div>
 
 <nav class="navm" id="navm"><button type="button" class="navb" id="navb" aria-expanded="false" aria-label="Menú">☰</button>
-  <div class="navl" id="navl" hidden><a href="./">🏠 Portada</a><a href="#sala">🎄 Sala</a><a href="#crear">🤳 Crear avatar</a><a href="#jugar">🎲 Mi celular</a><a href="#tablero">🗺️ Tablero</a><a href="#torneo">🏆 Torneo</a><button type="button" id="probarBtn">🧪 Probar pruebas</button></div></nav>
+  <div class="navl" id="navl" hidden><a href="./">🏠 Portada</a><a href="#sala">🎄 Sala</a><a href="#crear">🤳 Crear avatar</a><a href="#jugar">🎲 Mi celular</a><a href="#tablero">🗺️ Tablero</a><a href="#torneo">🏆 Torneo</a><a href="juegos.html">🎮 Juegos web</a><button type="button" id="probarBtn">🧪 Probar pruebas</button></div></nav>
 <div class="probar" id="probar" hidden><b>🧪 Probar pruebas</b><div id="probarLista"></div><button type="button" id="probarCerrar">Cerrar</button></div>
 <div class="gate" id="gate">
   <form class="card gCard" id="gateForm">
@@ -1410,7 +1410,9 @@ async function wally(src, txt, ref){
     try { const s = await pedir("/estado"); items().forEach(b => b.disabled = !!b.dataset.pronto);
       say(s.efecto ? "Ahora en el proyector: " + s.efecto + ". Elegí otro o tocá Esc en Touch para volver." : "Touch está listo.");
     } catch (e) { items().forEach(b => b.disabled = true);
-      say("No encuentro Touch. Abrí botonera.toe en TouchDesigner en esta compu y volvé a tocar el botón.", true); }
+      say("No encuentro Touch. Abrí botonera.toe en TouchDesigner en esta compu y volvé a tocar el botón.", true);
+      const w = document.createElement("a"); w.href = "juegos.html"; w.textContent = " ¿Sin Touch? Jugá Atrapá estrellas y Repasá la línea en la web →";
+      w.style.cssText = "color:#0066cc;font-weight:600;text-decoration:none"; msg.appendChild(w); }
   }
   async function abrir(id, nom){
     items().forEach(b => b.disabled = true);

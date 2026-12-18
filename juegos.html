@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Juegos de Xmas Party · Jugá con tu mano</title>
+<meta name="description" content="Atrapá estrellas y repasá dibujos navideños con tu mano frente a la cámara. Sin instalar nada.">
+<meta property="og:title" content="Juegos de Xmas Party 🎄">
+<meta property="og:description" content="Atrapá estrellas y repasá dibujos navideños con tu mano frente a la cámara. ¿Cuántos puntos hacés?">
+<meta property="og:image" content="https://cateamezagastream.github.io/xrismas/cartel.webp">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1E4A36">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=DM+Sans:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#1E4A36; --bg-dk:#0F2E20; --panel:#FFF6E6; --frame:#C8102E; --frame-dk:#8E0B21;
+  --ink:#1F3B2C; --gold:#F2C14E; --green:#4CC38A; --snow:#EAF3FA;
+  --pixel:"Fredoka","Trebuchet MS",system-ui,sans-serif; --body:"DM Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+html{background:#0F2E20}
+body{background:radial-gradient(120% 90% at 50% 0%,#2A5E46 0%,var(--bg) 45%,var(--bg-dk) 100%) fixed;color:var(--ink);
+  font-family:var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+
+/* ---------- menú ---------- */
+.menu{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:22px;padding:max(28px,env(safe-area-inset-top)) 18px 40px}
+.cartel{width:min(520px,86vw);height:auto;filter:drop-shadow(0 6px 0 rgba(15,46,32,.6))}
+.menu h1{margin:-6px 0 0;font-family:var(--pixel);font-weight:700;color:var(--panel);font-size:clamp(1.6rem,4.6vw,2.6rem);text-align:center;text-shadow:0 4px 0 var(--ink)}
+.menu .sub{margin:-12px 0 4px;color:#D6EBDD;text-align:center;font-size:clamp(1rem,2.4vw,1.15rem);max-width:34em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;width:min(860px,100%)}
+.card{background:var(--panel);border:4px solid var(--ink);border-radius:26px;box-shadow:0 10px 0 var(--ink);padding:22px 22px 20px;display:flex;flex-direction:column;gap:12px}
+.card .ico{font-size:2.6rem;line-height:1}
+.card h2{margin:0;font-family:var(--pixel);font-weight:700;color:var(--frame);font-size:1.7rem}
+.card p{margin:0;line-height:1.4;font-size:1rem}
+.card ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:.95rem}
+.card li{display:flex;gap:8px;align-items:flex-start}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:#EADFC9;border-radius:14px;padding:4px;gap:4px;margin-top:auto}
+.seg button{border:0;background:transparent;border-radius:11px;padding:9px 4px;font-family:var(--pixel);font-weight:600;font-size:1rem;color:var(--ink);transition:background .15s,box-shadow .15s}
+.seg button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 0 rgba(31,59,44,.25),0 2px 8px rgba(31,59,44,.12)}
+.play{border:3px solid var(--ink);border-radius:16px;background:var(--frame);color:#fff;font-family:var(--pixel);font-weight:700;font-size:1.25rem;
+  padding:12px 16px;box-shadow:0 5px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.play:hover{transform:translateY(-1px)}
+.play:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.record{font-family:var(--pixel);font-weight:600;font-size:.95rem;color:var(--ink);opacity:.7;text-align:center;min-height:1.2em}
+.como{width:min(860px,100%);display:flex;gap:14px;justify-content:center;flex-wrap:wrap;color:var(--panel);font-family:var(--pixel);font-weight:600;font-size:1rem}
+.como span{background:rgba(15,46,32,.55);border:2px solid rgba(255,246,230,.25);border-radius:999px;padding:8px 14px}
+.legal{max-width:40em;text-align:center;color:#A9C9B6;font-size:.85rem;line-height:1.45;margin:6px 0 0}
+
+/* ---------- juego ---------- */
+.juego{position:fixed;inset:0;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
+.juego canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.juego video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.salir{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:3;width:46px;height:46px;border-radius:50%;
+  border:3px solid var(--ink);background:var(--panel);font-size:1.3rem;font-weight:700;box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;line-height:1}
+.aviso{position:absolute;inset:0;display:grid;place-items:center;z-index:2;padding:20px}
+.aviso .box{background:var(--panel);border:4px solid var(--ink);border-radius:26px;box-shadow:0 10px 0 var(--ink);padding:26px 28px;max-width:430px;text-align:center;display:flex;flex-direction:column;gap:12px}
+.aviso h3{margin:0;font-family:var(--pixel);font-weight:700;font-size:1.6rem;color:var(--frame)}
+.aviso p{margin:0;line-height:1.45}
+.spin{width:42px;height:42px;margin:0 auto;border-radius:50%;border:5px solid #EADFC9;border-top-color:var(--frame);animation:gira 0.9s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+.fin .box{max-width:460px;width:100%}
+.fin .pts{font-family:var(--pixel);font-weight:700;font-size:4.4rem;line-height:1;color:var(--ink)}
+.fin .pts.neg{color:var(--frame)}
+.fin .nuevo{font-family:var(--pixel);font-weight:700;color:#fff;background:var(--green);border:3px solid var(--ink);border-radius:999px;padding:3px 12px;align-self:center;font-size:.95rem}
+.fin dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:4px 0 0;text-align:left;font-size:1rem}
+.fin dt{opacity:.75}.fin dd{margin:0;font-family:var(--pixel);font-weight:600;text-align:right}
+.fin .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.fin .btns .play{font-size:1.1rem}
+.fin .btns .alt{background:#fff;color:var(--ink)}
+.fin .btns .share{grid-column:1/-1;background:var(--gold);color:var(--ink)}
+.toast{max-width:min(90vw,480px);text-align:center;white-space:normal;position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;background:var(--ink);color:#fff;font-family:var(--pixel);font-weight:600;padding:10px 18px;border-radius:999px}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+</style>
+</head>
+<body>
+
+<!-- MENÚ -->
+<main class="menu" id="menu">
+  <img class="cartel" src="cartel.webp" alt="Xmas Party" width="900" height="281">
+  <h1>Jugá con tu mano</h1>
+  <p class="sub">Poné tu mano frente a la cámara y usá el <b>pellizco</b> (índice + pulgar) para jugar. No hay que instalar nada.</p>
+
+  <div class="cards">
+    <section class="card" data-juego="estrellas">
+      <div class="ico">⭐</div>
+      <h2>Atrapá estrellas</h2>
+      <ul>
+        <li><span>🤏</span><span>Pellizcá las estrellas antes de que se escapen por arriba.</span></li>
+        <li><span>🔥</span><span>Varias seguidas hacen <b>combo</b> y valen más.</span></li>
+        <li><span>💨</span><span>Cada estrella que se escapa: <b>−5</b>. Tenés 30 segundos.</span></li>
+      </ul>
+      <div class="seg" role="group" aria-label="Dificultad"><button type="button" data-d="0" aria-pressed="true">Fácil</button><button type="button" data-d="1" aria-pressed="false">Media</button><button type="button" data-d="2" aria-pressed="false">Difícil</button></div>
+      <button type="button" class="play">Jugar</button>
+      <div class="record"></div>
+    </section>
+    <section class="card" data-juego="repasa">
+      <div class="ico">✏️</div>
+      <h2>Repasá la línea</h2>
+      <ul>
+        <li><span>🤏</span><span>Mantené el pellizco para pintar y repasá el dibujo navideño.</span></li>
+        <li><span>🔍</span><span>Al final un <b>láser</b> revisa cuánto repasaste y qué tan prolijo.</span></li>
+        <li><span>❌</span><span>Salirte de la línea resta. Si no lo terminás: <b>−50</b>.</span></li>
+      </ul>
+      <div class="seg" role="group" aria-label="Dificultad"><button type="button" data-d="0" aria-pressed="true">Fácil</button><button type="button" data-d="1" aria-pressed="false">Media</button><button type="button" data-d="2" aria-pressed="false">Difícil</button></div>
+      <button type="button" class="play">Jugar</button>
+      <div class="record"></div>
+    </section>
+  </div>
+
+  <div class="como"><span>💡 Buena luz de frente</span><span>✋ Una sola mano a la vista</span><span>📏 A un brazo de la cámara</span></div>
+  <p class="legal">🔒 La cámara se usa solo en tu dispositivo: tu imagen no se graba ni se envía a ningún lado. ¿Sin cámara? También podés jugar con el mouse o con el dedo en la pantalla.</p>
+</main>
+
+<!-- JUEGO -->
+<div class="juego" id="juego" hidden>
+  <video id="video" playsinline muted></video>
+  <canvas id="lienzo"></canvas>
+  <button type="button" class="salir" id="salir" aria-label="Salir">✕</button>
+  <div class="aviso" id="cargando" hidden><div class="box"><div class="spin" aria-hidden="true"></div><h3>Preparando…</h3><p id="cargandoTxt">Si te pregunta, permití usar la cámara.</p></div></div>
+  <div class="aviso fin" id="fin" hidden><div class="box">
+    <h3 id="finTit">¡Terminó!</h3>
+    <div class="pts" id="finPts">0</div>
+    <span class="nuevo" id="finNuevo" hidden>🏆 ¡Nuevo récord!</span>
+    <dl id="finDet"></dl>
+    <div class="btns"><button type="button" class="play" id="otra">Otra vez</button><button type="button" class="play alt" id="volver">Cambiar juego</button>
+      <button type="button" class="play share" id="compartir">Compartir mi puntaje</button></div>
+  </div></div>
+</div>
+
+<script type="module">
+/* ===== Juegos de Xmas Party para la web: Atrapá estrellas y Repasá la línea =====
+   Versión de navegador de los juegos de TouchDesigner (td_burbujas_juego.py y td_juego_navidad.py).
+   Las manos salen de MediaPipe Hand Landmarker, que corre en el dispositivo: la imagen no sale de ahí.
+   Sin cámara se juega con el mouse o el dedo (apretar = pellizco). */
+const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0";
+const MODELO = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+
+const C = { ink: "#1F3B2C", panel: "#FFF6E6", frame: "#C8102E", gold: "#F2C14E", goldDk: "#D99A1E", green: "#4CC38A", red: "#E8352F" };
+const FUENTE = '"Fredoka","Trebuchet MS",system-ui,sans-serif';
+const DIFI = ["Fácil", "Media", "Difícil"];
+
+/* --- Atrapá estrellas (valores del Touch, td_burbujas_juego v12) --- */
+const EST = { DUR: 30, ACEL: [1.5, 2.5, 3.6], MAXB: [5, 6, 8], TAM: [1.0, 0.85, 0.72], ESCAPE: 5, COMBO_SEG: 1.2, FACILIDAD: 1.6, PUNTOS: 10 };
+/* --- Repasá la línea (td_juego_navidad v2g): segundos, px repasado, px perfecto, px ya es fuera (para un dibujo de 250 px) --- */
+const REP = { DIF: [[25, 30, 14, 48], [18, 19, 8, 30], [14, 13, 5, 21]], FORMAS: [[3, 5], [0, 2], [1, 4]],
+  MAXIMO: 300, BONO_SEG: 4, CASTIGO_SALIDA: 5, CASTIGO_FUERA: 4, INCOMPLETO: 50, COMPLETO: 0.97, GROSOR: 10 };
+const NOMBRES_FORMA = ["la estrella", "el árbol", "la campana", "el bastón de caramelo", "el muñeco de nieve", "la bola de Navidad"];
+
+const $ = id => document.getElementById(id);
+const video = $("video"), lienzo = $("lienzo"), ctx = lienzo.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+const dificultad = { estrellas: 0, repasa: 0 };
+let juegoAct = null, partida = null, raf = 0;
+
+/* ================= menú ================= */
+const recordKey = (j, d) => `xmas-web-record-${j}-${d}`;
+function pintarRecords(){
+  document.querySelectorAll(".card").forEach(card => {
+    const j = card.dataset.juego, d = dificultad[j];
+    const r = localStorage.getItem(recordKey(j, d));
+    card.querySelector(".record").textContent = r != null ? `Tu récord en ${DIFI[d]}: ${r}` : "";
+  });
+}
+document.querySelectorAll(".card").forEach(card => {
+  const j = card.dataset.juego;
+  card.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+    dificultad[j] = +b.dataset.d;
+    card.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    pintarRecords();
+  }));
+  card.querySelector(".play").addEventListener("click", () => empezar(j));
+});
+pintarRecords();
+
+/* ================= cámara y manos ================= */
+let manos = null, camaraOk = false, cargandoManos = null, ultimoTiempo = -1;
+async function prepararManos(){
+  if (manos) return manos;
+  if (!cargandoManos) cargandoManos = (async () => {
+    const { FilesetResolver, HandLandmarker } = await import(MP + "/vision_bundle.mjs");
+    const files = await FilesetResolver.forVisionTasks(MP + "/wasm");
+    const opc = d => ({ baseOptions: { modelAssetPath: MODELO, delegate: d }, runningMode: "VIDEO", numHands: 1,
+      minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    try { manos = await HandLandmarker.createFromOptions(files, opc("GPU")); }
+    catch (e) { manos = await HandLandmarker.createFromOptions(files, opc("CPU")); }
+    return manos;
+  })();
+  return cargandoManos;
+}
+async function prenderCamara(){
+  if (camaraOk) return true;
+  if (!navigator.mediaDevices?.getUserMedia) return false;
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 540 } } });
+    video.srcObject = s; await video.play(); camaraOk = true; return true;
+  } catch (e) { return false; }
+}
+function apagarCamara(){
+  const s = video.srcObject; if (s) s.getTracks().forEach(t => t.stop());
+  video.srcObject = null; camaraOk = false;
+}
+
+/* entrada: cursor (en px de pantalla) y pellizco. Viene de la mano o, sin cámara, del mouse/dedo */
+const ent = { x: 0, y: 0, ve: false, pinza: false, antes: false, toque: false, modo: "mano", sinMano: 0, suave: null };
+function rectVideo(){
+  const vw = video.videoWidth || 16, vh = video.videoHeight || 9;
+  const e = Math.max(W / vw, H / vh), dw = vw * e, dh = vh * e;
+  return { x: (W - dw) / 2, y: (H - dh) / 2, w: dw, h: dh, vw, vh };
+}
+function leerMano(t){
+  if (!manos || !camaraOk || video.readyState < 2 || video.currentTime === ultimoTiempo) return;
+  ultimoTiempo = video.currentTime;
+  let r; try { r = manos.detectForVideo(video, t); } catch (e) { return; }
+  const lm = r?.landmarks?.[0];
+  if (!lm) { ent.sinMano++; if (ent.sinMano > 8) { ent.ve = false; ent.pinza = false; ent.suave = null; } return; }
+  ent.sinMano = 0;
+  const R = rectVideo();
+  const px = p => ({ x: R.x + (1 - p.x) * R.w, y: R.y + p.y * R.h });     // espejo, como un espejo de verdad
+  const pul = px(lm[4]), ind = px(lm[8]), mun = px(lm[0]), med = px(lm[9]);
+  const tam = Math.hypot(med.x - mun.x, med.y - mun.y) || 1;
+  const d = Math.hypot(ind.x - pul.x, ind.y - pul.y) / tam;
+  ent.pinza = ent.pinza ? d < 0.5 : d < 0.33;                            // con histéresis, para que no titile
+  const obj = { x: (ind.x + pul.x) / 2, y: (ind.y + pul.y) / 2 };
+  if (!ent.suave) ent.suave = obj;
+  const vel = Math.hypot(obj.x - ent.suave.x, obj.y - ent.suave.y);
+  const a = Math.min(1, 0.35 + vel / 60);                                 // suave quieta, rápida si se mueve
+  ent.suave = { x: ent.suave.x + (obj.x - ent.suave.x) * a, y: ent.suave.y + (obj.y - ent.suave.y) * a };
+  ent.x = ent.suave.x; ent.y = ent.suave.y; ent.ve = true;
+}
+lienzo.addEventListener("pointerdown", e => { if (ent.modo !== "puntero") return; ent.x = e.clientX; ent.y = e.clientY; ent.ve = true; ent.pinza = true; ent.toque = true; lienzo.setPointerCapture(e.pointerId); });
+lienzo.addEventListener("pointermove", e => { if (ent.modo !== "puntero") return; ent.x = e.clientX; ent.y = e.clientY; ent.ve = true; });
+const soltar = () => { if (ent.modo === "puntero") ent.pinza = false; };
+lienzo.addEventListener("pointerup", soltar); lienzo.addEventListener("pointercancel", soltar);
+
+const pellizcoNuevo = () => (ent.pinza && !ent.antes) || ent.toque;   // un toque rápido también cuenta
+
+/* ================= pantalla ================= */
+function medir(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  lienzo.width = Math.round(W * DPR); lienzo.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (partida?.alMedir) partida.alMedir();
+}
+addEventListener("resize", medir);
+
+function fondo(){
+  if (camaraOk && video.readyState >= 2) {
+    const R = rectVideo();
+    ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1);
+    ctx.drawImage(video, W - R.x - R.w, R.y, R.w, R.h);
+    ctx.restore();
+    ctx.fillStyle = "rgba(15,46,32,.28)"; ctx.fillRect(0, 0, W, H);
+  } else {
+    const g = ctx.createRadialGradient(W / 2, 0, 0, W / 2, 0, Math.max(W, H));
+    g.addColorStop(0, "#2A5E46"); g.addColorStop(.5, "#1E4A36"); g.addColorStop(1, "#0F2E20");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+}
+function pildora(x, y, txt, tam, opc = {}){
+  ctx.font = `700 ${tam}px ${FUENTE}`;
+  const w = ctx.measureText(txt).width + tam * 1.1, h = tam * 1.55;
+  const x0 = opc.der ? x - w : opc.centro ? x - w / 2 : x;
+  ctx.fillStyle = C.ink; redondo(x0, y + tam * .16, w, h, h / 2); ctx.fill();
+  ctx.fillStyle = opc.fondo || C.panel; redondo(x0, y, w, h, h / 2); ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke();
+  ctx.fillStyle = opc.color || C.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(txt, x0 + w / 2, y + h / 2 + tam * .04);
+  return { w, h };
+}
+function redondo(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function tarjeta(titulo, texto){
+  const tam = Math.max(20, Math.min(W * .065, H * .045));
+  ctx.font = `700 ${tam}px ${FUENTE}`;
+  const w = Math.min(W * .9, Math.max(ctx.measureText(titulo).width, ctx.measureText(texto).width * .62) + tam * 2.4), h = tam * 3.4;
+  const x = (W - w) / 2, y = H * .5 - h / 2;
+  ctx.fillStyle = C.ink; redondo(x, y + 8, w, h, 24); ctx.fill();
+  ctx.fillStyle = C.panel; redondo(x, y, w, h, 24); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = C.ink; ctx.stroke();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = C.frame;
+  ctx.fillText(titulo, W / 2, y + h * .36);
+  ctx.font = `600 ${tam * .62}px ${FUENTE}`; ctx.fillStyle = C.ink;
+  ctx.fillText(texto, W / 2, y + h * .7);
+}
+function cuentaGrande(n, f){
+  const tam = Math.min(W, H) * .32 * (1 + .25 * (1 - f));
+  ctx.save(); ctx.globalAlpha = Math.min(1, f * 3);
+  ctx.font = `700 ${tam}px ${FUENTE}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.lineWidth = tam * .08; ctx.strokeStyle = C.ink; ctx.lineJoin = "round";
+  ctx.strokeText(n, W / 2, H / 2 + tam * .06); ctx.fillStyle = C.panel; ctx.fillText(n, W / 2, H / 2);
+  ctx.restore();
+}
+function reloj(seg, total){
+  const tam = Math.max(22, Math.min(W, H) * .05);
+  const s = Math.max(0, Math.ceil(seg)), urgente = seg <= 3 && seg > 0;
+  const lat = urgente ? 1 + .12 * Math.max(0, Math.sin((seg % 1) * Math.PI)) : 1;
+  ctx.save(); ctx.translate(W - 18 - tam * 1.6, 18 + tam * .9); ctx.scale(lat, lat);
+  pildora(0, -tam * .78, "⏱ " + s, tam, { centro: true, fondo: urgente ? C.frame : C.panel, color: urgente ? "#fff" : C.ink });
+  ctx.restore();
+  ctx.fillStyle = "rgba(255,246,230,.25)"; ctx.fillRect(0, H - 6, W, 6);
+  ctx.fillStyle = seg <= 3 ? C.frame : C.gold; ctx.fillRect(0, H - 6, W * Math.max(0, seg / total), 6);
+}
+function marcador(txt){
+  const tam = Math.max(22, Math.min(W, H) * .05);
+  pildora(W / 2, 18, txt, tam, { centro: true });
+}
+function cursor(color){
+  if (!ent.ve) return;
+  const r = Math.max(14, Math.min(W, H) * .025);
+  ctx.beginPath(); ctx.arc(ent.x, ent.y, r, 0, Math.PI * 2);
+  ctx.lineWidth = 4; ctx.strokeStyle = C.ink; ctx.fillStyle = ent.pinza ? (color || C.gold) : "rgba(255,246,230,.35)";
+  ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(ent.x, ent.y, r - 4, 0, Math.PI * 2); ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
+}
+function sinManoAviso(){
+  if (ent.modo !== "mano" || ent.ve) return;
+  const tam = Math.max(18, Math.min(W, H) * .035);
+  pildora(W / 2, H - tam * 3.2, "✋ No veo tu mano: mostrala a la cámara", tam, { centro: true });
+}
+const flotantes = [];
+function flotar(x, y, txt, color){ flotantes.push({ x, y, txt, color, t: 0 }); }
+function dibujarFlotantes(dt){
+  const tam = Math.max(20, Math.min(W, H) * .045);
+  for (let i = flotantes.length - 1; i >= 0; i--) {
+    const f = flotantes[i]; f.t += dt; if (f.t > 1) { flotantes.splice(i, 1); continue; }
+    ctx.save(); ctx.globalAlpha = 1 - f.t; ctx.font = `700 ${tam}px ${FUENTE}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 5; ctx.strokeStyle = C.ink; ctx.lineJoin = "round";
+    ctx.strokeText(f.txt, f.x, f.y - f.t * 60); ctx.fillStyle = f.color; ctx.fillText(f.txt, f.x, f.y - f.t * 60); ctx.restore();
+  }
+}
+const chispas = [];
+function explotar(x, y, color, n = 16){
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 120 + Math.random() * 260;
+    chispas.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, vida: .5 + Math.random() * .4, color }); }
+}
+function dibujarChispas(dt){
+  for (let i = chispas.length - 1; i >= 0; i--) {
+    const c = chispas[i]; c.t += dt; if (c.t > c.vida) { chispas.splice(i, 1); continue; }
+    c.vy += 500 * dt; c.x += c.vx * dt; c.y += c.vy * dt;
+    ctx.globalAlpha = 1 - c.t / c.vida; ctx.fillStyle = c.color;
+    ctx.beginPath(); ctx.arc(c.x, c.y, 3.5, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* fases comunes: espera (pellizcá para empezar) -> cuenta 3,2,1 -> juego -> (revisa) -> fin */
+function faseInicio(p, t){
+  if (p.fase === "espera") {
+    tarjeta(p.titulo, ent.modo === "mano" ? "🤏 Pellizcá para empezar" : "👆 Tocá la pantalla para empezar");
+    sinManoAviso();
+    if (pellizcoNuevo()) { p.fase = "cuenta"; p.t0 = t; }
+    return true;
+  }
+  if (p.fase === "cuenta") {
+    const e = (t - p.t0) / 800, n = 3 - Math.floor(e);
+    if (n <= 0) { p.fase = "juego"; p.t0 = t; p.alEmpezar?.(); return false; }
+    cuentaGrande(n, 1 - (e % 1));
+    return true;
+  }
+  return false;
+}
+
+/* ================= ATRAPÁ ESTRELLAS ================= */
+function nuevaEstrellas(d){
+  const p = { juego: "estrellas", titulo: "⭐ Atrapá estrellas", fase: "espera", pts: 0, est: [], atrapadas: 0, escapadas: 0, combo: 0, mejorCombo: 0, ultima: -9, prox: 0 };
+  const R = () => Math.max(26, Math.min(W, H) * .075 * EST.TAM[d]);
+  p.paso = (t, dt) => {
+    if (faseInicio(p, t)) { cursor(); return; }
+    const seg = (t - p.t0) / 1000, quedan = EST.DUR - seg, prog = Math.min(1, seg / EST.DUR);
+    const vel = 1 + .5 * EST.ACEL[d] * prog * prog;
+    // aparecen
+    if (quedan > 0 && p.est.filter(e => !e.fuera).length < EST.MAXB[d] && seg >= p.prox) {
+      const r = R() * (.85 + Math.random() * .3);
+      p.est.push({ x: r + Math.random() * (W - 2 * r), y: H + r, r, v: H * (.17 + Math.random() * .08), fase: Math.random() * 6, giro: (Math.random() - .5) * 1.6, ang: Math.random() * 6, fuera: 0 });
+      p.prox = seg + .35 + Math.random() * .4 / vel;
+    }
+    // atrapar: al cerrar el pellizco encima de una estrella
+    if (quedan > 0 && ent.ve && pellizcoNuevo()) {
+      let mejor = null, md = 1e9;
+      for (const e of p.est) { if (e.fuera) continue; const dd = Math.hypot(e.x - ent.x, e.y - ent.y); if (dd < e.r * EST.FACILIDAD && dd < md) { md = dd; mejor = e; } }
+      if (mejor) {
+        p.combo = (seg - p.ultima <= EST.COMBO_SEG) ? p.combo + 1 : 1; p.ultima = seg;
+        p.mejorCombo = Math.max(p.mejorCombo, p.combo);
+        const gana = EST.PUNTOS * p.combo; p.pts += gana; p.atrapadas++;
+        flotar(mejor.x, mejor.y, p.combo > 1 ? `+${gana} ×${p.combo}` : `+${gana}`, p.combo > 1 ? C.gold : "#fff");
+        explotar(mejor.x, mejor.y, C.gold, 18); explotar(mejor.x, mejor.y, "#fff", 8);
+        p.est.splice(p.est.indexOf(mejor), 1);
+      }
+    }
+    // mover y dibujar
+    for (let i = p.est.length - 1; i >= 0; i--) {
+      const e = p.est[i];
+      if (e.fuera) { e.fuera += dt; if (e.fuera > .6) { p.est.splice(i, 1); continue; } }
+      else {
+        e.y -= e.v * vel * dt; e.fase += dt * 2; e.ang += e.giro * dt;
+        e.x += Math.sin(e.fase) * 30 * dt;
+        if (e.y < e.r * .2 && quedan > 0) {                       // se escapa por arriba
+          e.fuera = .001; p.pts -= EST.ESCAPE; p.escapadas++; p.combo = 0;
+          flotar(e.x, Math.max(e.r * 3, 110), `−${EST.ESCAPE}`, C.red);
+        }
+      }
+      estrella(e.x, e.y, e.r, e.ang, e.fuera ? C.red : C.gold, e.fuera ? 1 - e.fuera / .6 : 1);
+    }
+    dibujarChispas(dt); dibujarFlotantes(dt);
+    marcador(`${p.pts} pts`); reloj(Math.max(0, quedan), EST.DUR);
+    if (p.combo > 1 && seg - p.ultima <= EST.COMBO_SEG) pildora(W / 2, 18 + Math.max(22, Math.min(W, H) * .05) * 1.9, `🔥 combo ×${p.combo}`, Math.max(16, Math.min(W, H) * .032), { centro: true, fondo: C.gold });
+    cursor(); sinManoAviso();
+    if (quedan <= 0) terminar(p, [["Estrellas atrapadas", p.atrapadas], ["Se escaparon", p.escapadas ? `${p.escapadas} (−${p.escapadas * EST.ESCAPE})` : "0"], ["Mejor combo", p.mejorCombo ? "×" + p.mejorCombo : "—"]]);
+  };
+  return p;
+}
+function estrella(x, y, r, ang, color, alfa){
+  ctx.save(); ctx.globalAlpha = alfa; ctx.translate(x, y); ctx.rotate(ang);
+  ctx.beginPath();
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .46 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  ctx.closePath(); ctx.lineJoin = "round";
+  ctx.shadowColor = color; ctx.shadowBlur = r * .5; ctx.fillStyle = color; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = Math.max(3, r * .09); ctx.strokeStyle = C.ink; ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.arc(-r * .18, -r * .22, r * .14, 0, 6.283); ctx.fill();
+  ctx.restore();
+}
+
+/* ================= REPASÁ LA LÍNEA ================= */
+function circulo(cx, cy, r, n = 56){ const o = []; for (let k = 0; k <= n; k++) o.push([cx + r * Math.cos(6.2832 * k / n), cy + r * Math.sin(6.2832 * k / n)]); return o; }
+function suaviza(p, veces){
+  for (let v = 0; v < veces; v++) { const q = [];
+    for (let i = 0; i < p.length - 1; i++) { const [ax, ay] = p[i], [bx, by] = p[i + 1]; q.push([.75 * ax + .25 * bx, .75 * ay + .25 * by], [.25 * ax + .75 * bx, .25 * ay + .75 * by]); }
+    q.push(q[0]); p = q; }
+  return p;
+}
+function lineas(n){            // los mismos dibujos que en Touch, en unidades -1..1 con y hacia arriba
+  if (n === 0) { const p = []; for (let k = 0; k < 11; k++) { const a = (90 + 36 * k) * Math.PI / 180, r = k % 2 ? .42 : 1; p.push([r * Math.cos(a), r * Math.sin(a)]); } return [p]; }
+  if (n === 1) return [[[0, 1], [-.42, .48], [-.22, .48], [-.62, -.08], [-.38, -.08], [-.82, -.66], [-.14, -.66], [-.14, -.96], [.14, -.96], [.14, -.66], [.82, -.66], [.38, -.08], [.62, -.08], [.22, .48], [.42, .48], [0, 1]]];
+  if (n === 2) { const der = [[.22, .78], [.36, .6], [.44, .3], [.5, 0], [.6, -.28], [.82, -.5]];
+    const izq = der.slice().reverse().map(([x, y]) => [-x, y]);
+    return [suaviza([...der, ...izq, der[0]], 2), circulo(0, -.64, .13, 32), circulo(0, .9, .1, 24)]; }
+  if (n === 3) { const p = [[.28, -1], [.28, .42]]; for (let k = 1; k < 25; k++) { const a = Math.PI * k / 24; p.push([.28 * Math.cos(a), .42 + .28 * Math.sin(a) * 1.6]); } p.push([-.28, .2]); return [p]; }
+  if (n === 4) return [circulo(0, -.52, .46), circulo(0, .3, .34), [[-.34, .66], [.34, .66], [.2, .66], [.2, .98], [-.2, .98], [-.2, .66]]];
+  return [circulo(0, -.12, .76), [[-.16, .62], [-.16, .8], [.16, .8], [.16, .62]], circulo(0, .9, .1, 24)];
+}
+function muestras(ls, paso){
+  const out = [];
+  for (const l of ls) { let resto = 0;
+    for (let i = 0; i < l.length - 1; i++) { const [ax, ay] = l[i], [bx, by] = l[i + 1], largo = Math.hypot(bx - ax, by - ay); let t = resto;
+      while (t < largo) { out.push([ax + (bx - ax) * t / largo, ay + (by - ay) * t / largo]); t += paso; } resto = t - largo; } }
+  return out;
+}
+function nuevaRepasa(d){
+  const formas = REP.FORMAS[d], forma = formas[Math.floor(Math.random() * formas.length)];
+  const [SEG, CUENTA, PERFECTO, FUERA] = REP.DIF[d];
+  const p = { juego: "repasa", titulo: "✏️ Repasá " + NOMBRES_FORMA[forma], fase: "espera", pts: 0, trazos: [], pintados: [], salidas: 0, segFuera: 0, fuera: false, tocoLinea: false };
+  p.alMedir = () => {                                       // todo en px de pantalla, escalado al tamaño del dibujo
+    const S = Math.min(W, H * 1.05) * .34, k = S / 250, cx = W / 2, cy = H * .54;
+    const px = ls => ls.map(l => l.map(([x, y]) => [cx + x * S, cy - y * S]));
+    const vieja = p.k;
+    p.k = k; p.ls = px(lineas(forma)); p.m = muestras(p.ls, 3 * k); p.puntos = muestras(p.ls, 18 * k);
+    p.cuenta = CUENTA * k; p.perfecto = PERFECTO * k; p.lejos = FUERA * k;
+    if (vieja && vieja !== k) { p.trazos = []; p.pintados = []; }   // si gira el celu a mitad, se empieza el dibujo de nuevo
+    p.cubierto = new Uint8Array(p.m.length); p.pintados.forEach(q => cubrir(q));
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; p.m.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+    p.caja = { x0, x1, y0, y1 };
+  };
+  const dist = (x, y) => { let m = 1e18; for (const [a, b] of p.m) { const dd = (a - x) ** 2 + (b - y) ** 2; if (dd < m) m = dd; } return Math.sqrt(m); };
+  const cubrir = q => { const c2 = p.cuenta * p.cuenta; for (let i = 0; i < p.m.length; i++) if (!p.cubierto[i]) { const [a, b] = p.m[i]; if ((a - q[0]) ** 2 + (b - q[1]) ** 2 < c2) p.cubierto[i] = 1; } };
+  const cobertura = () => { let s = 0; for (const v of p.cubierto) s += v; return s / p.cubierto.length; };
+  p.alMedir();
+  let ultimo = null;
+  p.paso = (t, dt) => {
+    guia(p);
+    dibujarTrazos(p);
+    if (faseInicio(p, t)) { cursor(C.gold); return; }
+    const seg = (t - p.t0) / 1000, quedan = SEG - seg;
+    if (p.fase === "juego") {
+      const pinta = ent.ve && ent.pinza;
+      if (pinta) {
+        const q = [ent.x, ent.y];
+        if (!ultimo) { p.trazos.push([q]); ultimo = q; agregar(q); }
+        else { const largo = Math.hypot(q[0] - ultimo[0], q[1] - ultimo[1]), n = Math.ceil(largo / (2 * p.k));
+          for (let i = 1; i <= n; i++) agregar([ultimo[0] + (q[0] - ultimo[0]) * i / n, ultimo[1] + (q[1] - ultimo[1]) * i / n]);
+          p.trazos[p.trazos.length - 1].push(q); ultimo = q; }
+        const dd = dist(q[0], q[1]);
+        if (dd < p.cuenta) p.tocoLinea = true;
+        if (p.tocoLinea) {                                        // no castiga hasta tocar la línea por primera vez
+          if (dd > p.lejos) { if (!p.fuera) { p.salidas++; flotar(q[0], q[1] - 20, `−${REP.CASTIGO_SALIDA}`, C.red); } p.fuera = true; p.segFuera += dt; }
+          else p.fuera = false;
+        }
+      } else { ultimo = null; p.fuera = false; }
+      const cob = cobertura();
+      const castigo = Math.round(REP.CASTIGO_SALIDA * p.salidas + REP.CASTIGO_FUERA * p.segFuera);
+      marcador(castigo ? `✏️ ${Math.round(cob * 100)}%  ·  −${castigo}` : `✏️ ${Math.round(cob * 100)}%`);
+      reloj(Math.max(0, quedan), SEG);
+      if (p.fuera) { ctx.fillStyle = "rgba(232,53,47,.18)"; ctx.fillRect(0, 0, W, H); }
+      if (quedan <= 0 || (cob >= REP.COMPLETO && !pinta)) { p.fase = "revisa"; p.tr = t; p.sobra = Math.max(0, quedan); p.cob = cob; }
+    }
+    if (p.fase === "revisa") {
+      const f = Math.min(1, (t - p.tr) / 2000), { x0, x1, y0, y1 } = p.caja, yl = y0 - 30 + (y1 - y0 + 60) * f;
+      // láser: lo que ya pasó se pinta verde (repasado) o rojo (faltó)
+      for (let i = 0; i < p.m.length; i++) { const [a, b] = p.m[i]; if (b > yl) continue;
+        ctx.fillStyle = p.cubierto[i] ? C.green : C.red; ctx.beginPath(); ctx.arc(a, b, 3.2 * p.k + 1.5, 0, 6.283); ctx.fill(); }
+      ctx.save(); ctx.shadowColor = C.red; ctx.shadowBlur = 18; ctx.strokeStyle = "#FF4A3D"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(x0 - 60, yl); ctx.lineTo(x1 + 60, yl); ctx.stroke(); ctx.restore();
+      tituloRevisa();
+      if (f >= 1) {
+        const n = p.pintados.length || 1; let bien = 0; for (const q of p.pintados) if (dist(q[0], q[1]) <= p.lejos) bien++;
+        const prol = p.pintados.length ? bien / n : 0, cob = p.cob, completo = cob >= REP.COMPLETO;
+        const base = REP.MAXIMO * cob * prol ** 3, bono = completo ? REP.BONO_SEG * Math.floor(p.sobra) : 0;
+        const castigo = REP.CASTIGO_SALIDA * p.salidas + REP.CASTIGO_FUERA * p.segFuera, inc = completo ? 0 : REP.INCOMPLETO;
+        p.pts = Math.round(base + bono - castigo - inc);
+        const det = [["Repasado", Math.round(cob * 100) + "%"], ["Prolijidad", Math.round(prol * 100) + "%"], ["Puntos del dibujo", "+" + Math.round(base)]];
+        if (bono) det.push(["Tiempo que sobró", "+" + bono]);
+        if (castigo) det.push([`Salidas de la línea (${p.salidas})`, "−" + Math.round(castigo)]);
+        if (inc) det.push(["No lo terminaste", "−" + inc]);
+        terminar(p, det);
+      }
+    }
+    dibujarFlotantes(dt);
+    if (p.fase === "juego") { cursor(C.gold); sinManoAviso(); }
+  };
+  function agregar(q){ p.pintados.push(q); cubrir(q); }
+  return p;
+}
+function tituloRevisa(){ pildora(W / 2, 18, "🔍 Revisando con el láser…", Math.max(20, Math.min(W, H) * .042), { centro: true }); }
+function guia(p){
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 2.4 * p.k + 1; ctx.lineJoin = ctx.lineCap = "round";
+  for (const l of p.ls) { ctx.beginPath(); l.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); }
+  ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 4;
+  for (const [x, y] of p.puntos) { ctx.beginPath(); ctx.arc(x, y, 4 * p.k + 1, 0, 6.283); ctx.fill(); }
+  ctx.restore();
+}
+function dibujarTrazos(p){
+  ctx.save(); ctx.lineJoin = ctx.lineCap = "round";
+  for (const pasada of [[C.ink, REP.GROSOR * p.k + 6], [C.gold, REP.GROSOR * p.k]]) {
+    ctx.strokeStyle = pasada[0]; ctx.lineWidth = pasada[1];
+    for (const tr of p.trazos) { ctx.beginPath(); tr.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); if (tr.length === 1) ctx.lineTo(tr[0][0] + .1, tr[0][1]); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+
+/* ================= flujo ================= */
+async function empezar(j){
+  juegoAct = j;
+  $("menu").hidden = true; $("juego").hidden = false; $("fin").hidden = true;
+  medir();
+  $("cargando").hidden = false; $("cargandoTxt").textContent = "Si te pregunta, permití usar la cámara.";
+  const hayCam = await prenderCamara();
+  if (hayCam) {
+    $("cargandoTxt").textContent = "Cargando el detector de manos (la primera vez tarda unos segundos)…";
+    try { await prepararManos(); ent.modo = "mano"; }
+    catch (e) { ent.modo = "puntero"; aviso("No pude cargar el detector de manos: jugá con el mouse o el dedo"); }
+  } else { ent.modo = "puntero"; aviso("Sin cámara: jugá con el mouse o el dedo en la pantalla"); }
+  if ($("juego").hidden) return;                       // salió mientras cargaba
+  $("cargando").hidden = true;
+  nuevaPartida();
+}
+function nuevaPartida(){
+  ent.pinza = false; ent.antes = false; ent.toque = false; flotantes.length = 0; chispas.length = 0;
+  partida = juegoAct === "estrellas" ? nuevaEstrellas(dificultad.estrellas) : nuevaRepasa(dificultad.repasa);
+  $("fin").hidden = true;
+  cancelAnimationFrame(raf); let antes = performance.now();
+  const bucle = t => {
+    const dt = Math.min(.05, (t - antes) / 1000); antes = t;
+    if (ent.modo === "mano") leerMano(t);
+    fondo();
+    partida.paso(t, dt);
+    ent.antes = ent.pinza; ent.toque = false;
+    if (partida.fase !== "fin") raf = requestAnimationFrame(bucle);
+  };
+  raf = requestAnimationFrame(bucle);
+}
+function terminar(p, det){
+  p.fase = "fin";
+  const d = dificultad[p.juego], k = recordKey(p.juego, d), viejo = localStorage.getItem(k);
+  const nuevo = viejo == null || p.pts > +viejo;
+  if (nuevo) localStorage.setItem(k, p.pts);
+  $("finTit").textContent = (p.juego === "estrellas" ? "⭐ Atrapá estrellas" : "✏️ Repasá la línea") + " · " + DIFI[d];
+  $("finPts").textContent = p.pts; $("finPts").classList.toggle("neg", p.pts < 0);
+  $("finNuevo").hidden = !(nuevo && viejo != null);
+  const dl = $("finDet"); dl.replaceChildren();
+  det.push(["Tu récord", nuevo ? p.pts : viejo]);
+  det.forEach(([a, b]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = a; dd.textContent = b; dl.append(dt, dd); });
+  $("fin").hidden = false;
+  partida.ultimoPts = p.pts;
+}
+function salir(){
+  cancelAnimationFrame(raf); partida = null; apagarCamara();
+  $("juego").hidden = true; $("menu").hidden = false; pintarRecords();
+}
+$("salir").addEventListener("click", salir);
+$("volver").addEventListener("click", salir);
+$("otra").addEventListener("click", nuevaPartida);
+$("compartir").addEventListener("click", async () => {
+  const nom = juegoAct === "estrellas" ? "Atrapá estrellas" : "Repasá la línea";
+  const texto = `¡Hice ${partida?.ultimoPts ?? 0} puntos en ${nom} (${DIFI[dificultad[juegoAct]]}) con mi mano! 🎄 ¿Me ganás?`;
+  const url = location.href.split("#")[0];
+  try {
+    if (navigator.share) { await navigator.share({ title: "Juegos de Xmas Party", text: texto, url }); return; }
+    await navigator.clipboard.writeText(texto + " " + url); aviso("¡Copiado! Pegalo donde quieras");
+  } catch (e) { /* canceló */ }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("juego").hidden) salir(); });
+window.xmasPartida = () => partida;   // para pruebas
+function aviso(txt){
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = txt; document.body.append(t);
+  setTimeout(() => t.remove(), 3500);
+}
+</script>
+</body>
+</html>
