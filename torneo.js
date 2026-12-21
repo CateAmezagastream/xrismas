@@ -24,8 +24,10 @@
     ["📈", "Cada ronda es <b>más difícil</b>."],
     ["🏆", "El equipo con más puntos pasa de ronda en la llave hasta la gran final."]
   ];
-  // formas de Repasá la línea por dificultad: 0 estrella, 1 árbol, 2 campana, 3 bastón, 4 muñeco, 5 bola
-  const FORMAS = [[3, 5], [0, 2], [1, 4]];   // fácil: bastón (corto) o bola · media: estrella o campana · difícil: árbol o muñeco (los más largos)
+  // formas de Repasá la línea por dificultad (los números son los de td_juego_navidad.py), 6 por nivel
+  const FORMAS = [[3, 5, 7, 8, 9, 12],      // fácil: bastón, bola, vela, media, pino, caramelo
+                  [0, 2, 6, 11, 13, 17],    // media: estrella, campana, regalo, gorro, corona, estrella fugaz
+                  [1, 4, 10, 14, 15, 16]];  // difícil: árbol, muñeco, copo, jengibre, trineo, casita
   const DIFI = ["Fácil", "Media", "Difícil"];
   const COLORES = [["#E8352F", [.91, .21, .18]], ["#4CC38A", [.30, .76, .54]], ["#F2C14E", [.95, .76, .31]], ["#6FB6F2", [.44, .71, .95]],
                    ["#B07CE8", [.69, .49, .91]], ["#F28AC1", [.95, .54, .76]], ["#FF9F40", [1, .62, .25]], ["#2FB5B5", [.18, .71, .71]]];
