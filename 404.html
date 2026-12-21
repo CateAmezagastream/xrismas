@@ -1370,7 +1370,7 @@ async function wally(src, txt, ref){
   const TD = "http://localhost:9980";
   const GRUPOS = [
     ["🏆 Competencia", "Torneo por equipos con llave y podio", [
-      ["burbujas", "⭐", "Atrapá estrellas", "Pellizcá las estrellas antes de que se escapen"],
+      ["burbujas", "❄️", "Atrapá copos de nieve", "Pellizcá los copos antes de que se escapen"],
       ["repasa", "✏️", "Repasá la línea", "2 jugadores: repasá el dibujo navideño"]
     ]],
     ["📸 Fotos", "Efectos para sacarse fotos", [
@@ -1411,7 +1411,7 @@ async function wally(src, txt, ref){
       say(s.efecto ? "Ahora en el proyector: " + s.efecto + ". Elegí otro o tocá Esc en Touch para volver." : "Touch está listo.");
     } catch (e) { items().forEach(b => b.disabled = true);
       say("No encuentro Touch. Abrí botonera.toe en TouchDesigner en esta compu y volvé a tocar el botón.", true);
-      const w = document.createElement("a"); w.href = "juegos.html"; w.textContent = " ¿Sin Touch? Jugá Atrapá estrellas y Repasá la línea en la web →";
+      const w = document.createElement("a"); w.href = "juegos.html"; w.textContent = " ¿Sin Touch? Jugá Atrapá copos y Repasá la línea en la web →";
       w.style.cssText = "color:#0066cc;font-weight:600;text-decoration:none"; msg.appendChild(w); }
   }
   async function abrir(id, nom){
@@ -1430,6 +1430,6 @@ async function wally(src, txt, ref){
   window.addEventListener("hashchange", ver); ver();
 })();
 </script>
-<script src="torneo.js?v=8"></script>
+<script src="torneo.js?v=9"></script>
 </body>
 </html>

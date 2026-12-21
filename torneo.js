@@ -1,4 +1,4 @@
-/* ===== TORNEO por equipos para los juegos de Touch (Repasá la línea / Atrapá estrellas) =====
+/* ===== TORNEO por equipos para los juegos de Touch (Repasá la línea / Atrapá copos de nieve) =====
    Lo maneja la moderadora desde la Mac en #torneo (se ve en el proyector).
    Touch (botonera.toe) recibe cada turno en http://localhost:9980/turno y devuelve los puntos en /estado. */
 (function(){
@@ -11,11 +11,11 @@
       ["❌", "¡No te salgas de la línea! <b>−25</b> cada vez que te salís, resta mientras pintás afuera, y el láser descuenta <b>hasta −400</b> por todo lo que quedó fuera."],
       ["⚠️", "Si no terminás de repasar todo el dibujo: <b>−50</b>. ¡Se puede quedar en negativo!"]
     ]},
-    burbujas: { nombre: "Atrapá estrellas", ico: "⭐", reglas: [
-      ["⭐", "<b>Pellizcá</b> (índice + pulgar) las estrellas antes de que se escapen por arriba."],
+    burbujas: { nombre: "Atrapá copos de nieve", ico: "❄️", reglas: [
+      ["❄️", "<b>Pellizcá</b> (índice + pulgar) los copos de nieve antes de que se escapen por arriba."],
       ["🔥", "Si atrapás varias seguidas hacés <b>combo</b> y valen más."],
       ["⏱️", "<b>30 segundos</b> por turno. Pellizcá para empezar y llega la cuenta 3, 2, 1."],
-      ["💨", "Cada estrella que se escapa: <b>−5</b>. ¡Se puede quedar en negativo!"]
+      ["💨", "Cada copo que se escapa: <b>−5</b>. ¡Se puede quedar en negativo!"]
     ]}
   };
   const REGLAS_COMUNES = [
