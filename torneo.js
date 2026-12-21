@@ -27,7 +27,7 @@
   // formas de Repasá la línea por dificultad (los números son los de td_juego_navidad.py), 6 por nivel
   const FORMAS = [[3, 5, 7, 8, 9, 12],      // fácil: bastón, bola, vela, media, pino, caramelo
                   [0, 2, 6, 11, 13, 17],    // media: estrella, campana, regalo, gorro, corona, estrella fugaz
-                  [1, 4, 10, 14, 15, 16]];  // difícil: árbol, muñeco, copo, jengibre, trineo, casita
+                  [1, 4, 10, 14, 15, 16]];  // difícil: árbol, muñeco, copo, jengibre, llama de fuego, casita
   const DIFI = ["Fácil", "Media", "Difícil"];
   const COLORES = [["#E8352F", [.91, .21, .18]], ["#4CC38A", [.30, .76, .54]], ["#F2C14E", [.95, .76, .31]], ["#6FB6F2", [.44, .71, .95]],
                    ["#B07CE8", [.69, .49, .91]], ["#F28AC1", [.95, .54, .76]], ["#FF9F40", [1, .62, .25]], ["#2FB5B5", [.18, .71, .71]]];
