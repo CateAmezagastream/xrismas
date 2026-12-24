@@ -873,19 +873,36 @@ function confetti(n){
 let sb = null, players = [], state = { started: false };
 const sbc = CFG.supabase || {};
 try { if (window.supabase && sbc.url && sbc.key) sb = window.supabase.createClient(sbc.url, sbc.key); } catch (e) {}
+// Las selfies pesan: se bajan UNA sola vez por jugador. Lo que se repite es solo la lista de ids.
+const avCache = new Map(); let lpBusy = false, lpOtra = false, lsBusy = false;
+const corte = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
 async function loadPlayers(){
   if (!sb) return;
-  const { data, error } = await sb.from("avatares").select("id,creado,datos").order("creado");
-  if (!error && data) {
-    players = data.map(r => ({ ...(r.datos || {}), id: r.id }));
-    if (myId() && !players.some(p => p.id === myId())) { ls.set("xrismas-yo", ""); ls.set("xrismas-token", ""); if (view === "jugar") location.hash = "#crear"; }
+  if (lpBusy) { lpOtra = true; return; }
+  lpBusy = true; const yo = myId();
+  try {
+    const { data, error } = await sb.from("avatares").select("id").order("creado").abortSignal(corte(15000));
+    if (error || !data) return;
+    const faltan = data.map(r => r.id).filter(id => !avCache.has(id));
+    for (let k = 0; k < faltan.length; k += 4) {
+      const r = await sb.from("avatares").select("id,datos").in("id", faltan.slice(k, k + 4)).abortSignal(corte(25000));
+      if (r.error || !r.data) break;
+      r.data.forEach(x => avCache.set(x.id, { ...(x.datos || {}), id: x.id }));
+    }
+    players = data.filter(r => avCache.has(r.id)).map(r => avCache.get(r.id));
+    if (yo && yo === myId() && !data.some(r => r.id === yo)) { ls.set("xrismas-yo", ""); ls.set("xrismas-token", ""); if (view === "jugar") location.hash = "#crear"; }
     onData();
-  }
+  } catch (e) {}
+  finally { lpBusy = false; if (lpOtra) { lpOtra = false; setTimeout(loadPlayers, 500); } }
 }
 async function loadState(){
-  if (!sb) return;
-  const { data, error } = await sb.from("partida").select("estado").eq("id", 1).maybeSingle();
-  if (!error && data) { const prev = state; state = data.estado || { started: false }; onState(prev); }
+  if (!sb || lsBusy) return;
+  lsBusy = true;
+  try {
+    const { data, error } = await sb.from("partida").select("estado").eq("id", 1).abortSignal(corte(15000)).maybeSingle();
+    if (!error && data) { const prev = state; state = data.estado || { started: false }; onState(prev); }
+  } catch (e) {}
+  finally { lsBusy = false; }
 }
 async function saveState(s){
   const { error } = await sb.from("partida").update({ estado: s, actualizado: new Date().toISOString() }).eq("id", 1);
@@ -896,7 +913,9 @@ if (sb) {
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "avatares" }, () => loadPlayers())
     .on("postgres_changes", { event: "*", schema: "public", table: "partida" }, p => { if (p.new && p.new.estado) { const prev = state; state = p.new.estado; onState(prev); } })
     .subscribe();
-  setInterval(() => { loadPlayers(); loadState(); }, 4000);
+  setInterval(() => { if (!document.hidden) loadState(); }, 5000 + Math.random() * 2000);
+  setInterval(() => { if (!document.hidden) loadPlayers(); }, 12000 + Math.random() * 5000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { loadState(); loadPlayers(); } });
 }
 const byId = id => players.find(p => p.id === id);
 function onData(){ renderLobby(); renderJugar(); if (view === "tablero") renderTrack(); }
@@ -913,7 +932,7 @@ $("done").addEventListener("click", async () => {
   $("done").disabled = true; $("msg").textContent = "Guardando…";
   try {
     const token = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
-    const { data, error } = await sb.from("avatares").insert({ creado: av.creado, datos: av, token }).select("id").single();
+    const { data, error } = await sb.from("avatares").insert({ creado: av.creado, datos: av, token }).select("id").abortSignal(corte(30000)).single();
     if (error) throw error;
     ls.set("xrismas-yo", data.id); ls.set("xrismas-token", token);
     const f = $("fig"); f.classList.remove("party"); void f.offsetWidth; f.classList.add("party"); confetti(90);
@@ -1344,7 +1363,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261224-2040";
+const BUILD = "b20261224-2255";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
