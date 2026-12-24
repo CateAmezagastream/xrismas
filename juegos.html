@@ -202,7 +202,11 @@ async function prenderCamara(){
       const osmo = (await navigator.mediaDevices.enumerateDevices()).find(d => d.kind === "videoinput" && /osmo/i.test(d.label));
       if (osmo && s.getVideoTracks()[0].getSettings().deviceId !== osmo.deviceId) {
         const s2 = await navigator.mediaDevices.getUserMedia({ audio: false, video: { deviceId: { exact: osmo.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } } });
-        s.getTracks().forEach(t => t.stop()); s = s2;
+        // la Osmo a veces aparece conectada pero no manda imagen: si en 6 s no llega nada, queda la otra cámara
+        const pr = document.createElement("video"); pr.muted = true; pr.playsInline = true; pr.srcObject = s2; pr.play().catch(() => {});
+        for (let i = 0; i < 30 && !pr.videoWidth; i++) await new Promise(r => setTimeout(r, 200));
+        const anda = !!pr.videoWidth; pr.srcObject = null;
+        const chau = anda ? s : s2; chau.getTracks().forEach(t => t.stop()); if (anda) s = s2;
       }
     } catch (e) {}
     video.srcObject = s; await video.play(); camaraOk = true; return true;
