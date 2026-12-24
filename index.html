@@ -1344,7 +1344,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261224-2030";
+const BUILD = "b20261224-2040";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1441,6 +1441,9 @@ async function wally(src, txt, ref){
 (function(){
   const TD = "http://localhost:9980";
   const GRUPOS = [
+    ["🎥 Antes de jugar", "Acomodá la cámara una vez, al principio", [
+      ["calibrar", "📷", "Calibrar cámara", "Fijate si está la Osmo y si entran bien"]
+    ]],
     ["🏆 Competencia", "Torneo por equipos con llave y podio", [
       ["burbujas", "❄️", "Atrapá copos de nieve", "Pellizcá los copos antes de que se escapen"],
       ["repasa", "✏️", "Repasá la línea", "2 jugadores: repasá el dibujo navideño"]
