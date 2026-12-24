@@ -435,7 +435,6 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 .wref img{width:12vw;max-height:30vh;object-fit:contain}
 .wally video{max-width:100%;max-height:80%;object-fit:contain;border-radius:.6vw}
 .wally p{margin:0;font:800 1.6vw Poppins,sans-serif;color:var(--ink)}
-.zoomx .zwin{width:70%;height:78%;overflow:hidden;border:.3vw solid var(--ink);border-radius:1vw;background:#000}.zoomx img{width:100%;height:100%;object-fit:contain;transform:scale(14);transition:transform 12s cubic-bezier(.25,.5,.45,1)}.zoomx img.lejos{transform:scale(1)}
 .wally .wt.below{position:static;font-size:4.5vw;animation:none}
 .wally .wt{position:absolute;top:1vw;right:1.4vw;font:900 5vw Poppins,sans-serif;color:var(--frame);-webkit-text-stroke:.2vw var(--ink);animation:wt 1s ease-in-out infinite}
 @keyframes wt{50%{transform:scale(1.2)}}
@@ -933,7 +932,7 @@ const OBJ_ICON = { campana: "⭐", estrella: "⭐", galleta: "⭐" };
 const OBJ_NAME = { campana: "una estrella", estrella: "una estrella", galleta: "una estrella" };
 const POZO = 10, GRINCH = 25;
 const objsOf = id => { const o = (state.obj && state.obj[id]) || []; return anim && anim.id === id && anim.hide ? o.filter(x => !anim.hide.includes(x)) : o; };
-const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🦺 Encontrá al guardia de seguridad. ¡Tenés 10 segundos!","🔍 Zoom extremo: ¿qué es esto? Adiviná antes de que se aleje.","🐶 Encontrá al perro con gorro. ¡Tenés 10 segundos!","⛸️ Encontrá al que se cayó patinando. ¡Tenés 10 segundos!","🍕 Encontrá al chico de las pizzas. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná las pelis navideñas: decí todas las que reconozcas.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!","🌀 ¡Mal viaje de ácido! Te derretís… perdés el próximo turno mientras volvés a tu forma.","🍕 ¡El bajón! Te agarró hambre: retrocedé 2 casillas o traé algo para picar para todos.","😂 ¡Risa floja! Decí «tres tristes tigres tragaban turrón» sin reírte. Si te reís, perdés el turno.","🐢 Te pegó el porro de Papá Noel: todo va muuuuy leeento… perdés el próximo turno.","🌈 ¡Buen viaje! Todo es hermoso: avanzá 3 casillas flotando."];
+const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🦺 Encontrá al guardia de seguridad. ¡Tenés 10 segundos!","🧠 Trivia navideña","🐶 Encontrá al perro con gorro. ¡Tenés 10 segundos!","⛸️ Encontrá al que se cayó patinando. ¡Tenés 10 segundos!","🍕 Encontrá al chico de las pizzas. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná las pelis navideñas: decí todas las que reconozcas.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!","🌀 ¡Mal viaje de ácido! Te derretís… perdés el próximo turno mientras volvés a tu forma.","🍕 ¡El bajón! Te agarró hambre: retrocedé 2 casillas o traé algo para picar para todos.","😂 ¡Risa floja! Decí «tres tristes tigres tragaban turrón» sin reírte. Si te reís, perdés el turno.","🐢 Te pegó el porro de Papá Noel: todo va muuuuy leeento… perdés el próximo turno.","🌈 ¡Buen viaje! Todo es hermoso: avanzá 3 casillas flotando."];
 if (FAMILIA) Object.assign(PRUEBAS, {
   1: "🥤 Brindo por…: decí por qué brindás ¡y todos chocan sus vasos de jugo!",
   12: "🫠 ¡Te derretiste como un muñeco de nieve al sol! Perdés el próximo turno mientras te volvés a armar.",
@@ -1284,7 +1283,7 @@ if (ls.get("xrismas-ok") === CLAVE && location.hash) $("gate").hidden = true; el
 $("navb").onclick = () => { const l = $("navl"); l.hidden = !l.hidden; $("navb").setAttribute("aria-expanded", String(!l.hidden)); };
 $("navl").addEventListener("click", () => { $("navl").hidden = true; });
 $("probarBtn").onclick = () => { $("navl").hidden = true; const l = $("probarLista"); l.innerHTML = "";
-  PRUEBAS.forEach((t, k) => { const b = document.createElement("button"); b.textContent = (k + 1) + ". " + t.slice(0, 60);
+  PRUEBAS.forEach((t, k) => { if (k === 3) return; const b = document.createElement("button"); b.textContent = (l.children.length + 1) + ". " + t.slice(0, 60);
     b.onclick = async () => { $("probar").hidden = true; location.hash = "#tablero"; await wait(400); await correrPrueba(k, "Prueba", null, k, (state && state.started && curId()) || null); }; l.appendChild(b); });
   $("probar").hidden = false; };
 $("probarCerrar").onclick = () => { $("probar").hidden = true; };
@@ -1344,7 +1343,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261224-2010";
+const BUILD = "b20261224-2020";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1367,22 +1366,13 @@ async function viaje(k, id){
     e.style.left = Math.random() * 100 + "%"; e.style.animationDelay = (Math.random() * 3) + "s"; e.style.fontSize = (2 + Math.random() * 3) + "vw"; capa.appendChild(e); }
   await wait(fx === "lento" ? 9000 : 6000); capa.remove(); tr.className = "track";
 }
-async function zoomExtremo(src){
-  const w = document.createElement("div"); w.className = "wally zoomx";
-  w.innerHTML = `<div class="zwin"><img alt=""></div><b class="wt">12</b><p>🔍 ¿Qué es esto? ¡Gritalo antes de que se aleje!</p>`;
-  const im = w.querySelector("img"); im.src = src;
-  im.style.transformOrigin = (15 + Math.random() * 70) + "% " + (25 + Math.random() * 60) + "%";
-  $("track").appendChild(w); await wait(50); im.classList.add("lejos");
-  const wt = w.querySelector(".wt"); for (let i = 12; i > 0; i--) { wt.textContent = i; await wait(1000); }
-  wt.textContent = "⏰"; await wait(2500); w.remove();
-}
 async function correrPrueba(k, nm, p, seq, id){
   const show = async (title, text, ms) => { card(p, title, text); await wait(ms); $("ov").hidden = true; };
     if (PRUEBA_IMG[k]) { await show("★ Prueba para " + nm, PRUEBAS[k], 3000); await wally(PRUEBA_IMG[k], PRUEBAS[k], PRUEBA_REF[k]); }
     else if (k === 8) { await show("★ Prueba para " + nm, "🎬 ¿Cuántas pelis navideñas reconocés? Decí los nombres en voz alta. ¡Tenés 20 segundos!", 3500);
       await pelis("pruebas/pelis.jpg", "🎬 ¿Qué pelis son? ¡Decilas en voz alta!", 20); await pelis("pruebas/pelis-nombres.jpg", "✅ Las respuestas", 0, 7000); }
-    else if (k === 9 || k === 10) { const q = TRIVIA[(seq * 7 + k) % TRIVIA.length]; card(p, "🧠 Trivia para " + nm, q[0]); await wait(12000); card(p, "🧠 Respuesta", q[1]); await wait(4000); $("ov").hidden = true; }
-    else if (k === 3) { await show("★ Prueba para " + nm, PRUEBAS[k], 3500); await zoomExtremo(C2); }
+    else if (k === 3 || k === 9 || k === 10) {   // la 3 era Zoom extremo: ahora es otra trivia
+      const q = TRIVIA[(seq * 7 + k) % TRIVIA.length]; card(p, "🧠 Trivia para " + nm, q[0]); await wait(12000); card(p, "🧠 Respuesta", q[1]); await wait(4000); $("ov").hidden = true; }
     else if (k >= 12 && k !== 14) { await show("★ Prueba para " + nm, PRUEBAS[k], 5000); await viaje(k, id); }
     else await show("★ Prueba para " + nm, PRUEBAS[k], 7000);
 }
