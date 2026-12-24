@@ -545,8 +545,33 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
   <button class="btn main big" id="roll" type="button" disabled>Tirar el dado</button>
   <div class="event" id="event" hidden></div>
   <button class="btn main big" id="replay" type="button" hidden>🔄 ¡Otra partida! Volver a la sala</button>
+  <button class="btn big" id="irFotos" type="button">📸 Fotos de la fiesta</button>
   <button class="link" id="again" type="button">Crear otro personaje</button>
 </section>
+
+<!-- CELULAR: FOTOS DE LA FIESTA -->
+<style>
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrid button{padding:0;border:3px solid var(--white);background:var(--bg-dk);cursor:pointer;aspect-ratio:16/9;overflow:hidden}
+.fgrid img{display:block;width:100%;height:100%;object-fit:cover}
+.fver{position:fixed;inset:0;z-index:90;background:rgba(8,16,12,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;overflow:auto}
+.fver[hidden]{display:none}
+.fver img{max-width:100%;max-height:62vh;border:4px solid #fff;background:#1E4A36;-webkit-touch-callout:default}
+.fver p{margin:0;color:#fff;text-align:center;font-size:.95rem}
+.fver .btn{max-width:420px}
+</style>
+<section class="view phone" id="v-fotos" hidden>
+  <h1 class="cartel"><span>Fotos</span><i class="nieveTop" aria-hidden="true"></i></h1>
+  <p class="status" id="fMsg" aria-live="polite">Buscando las fotos…</p>
+  <div class="fgrid" id="fGrid"></div>
+  <button class="btn main big" id="fVolver" type="button">🎲 Volver al juego</button>
+</section>
+<div class="fver" id="fVer" hidden role="dialog" aria-modal="true" aria-label="Foto">
+  <img id="fImg" alt="Foto de la fiesta">
+  <button class="btn main big" id="fGuardar" type="button" disabled>⬇️ Guardar foto</button>
+  <p id="fTip">También podés mantener apretada la foto y guardarla.</p>
+  <button class="btn big" id="fCerrar" type="button">Cerrar</button>
+</div>
 
 <!-- PROYECTOR: SALA -->
 <section class="view proj" id="v-sala" hidden>
@@ -1176,16 +1201,55 @@ async function playMove(m){
   anim = null; dz.hidden = true; renderTrack();
 }
 
+/* ---------- Fotos de la fiesta ---------- */
+const fotos = new Map(); let fArchivo = null, fUrl = "", fPide = 0;
+$("irFotos").onclick = () => { location.hash = "#fotos"; };
+$("fVolver").onclick = () => { location.hash = "#jugar"; };
+async function fotosCargar(){
+  if (!sb || !myId()) return;
+  const desde = [...fotos.values()].reduce((m, f) => f.creado > m ? f.creado : m, "");
+  const { data, error } = await sb.rpc("fotos_lista", { p_jugador: myId(), p_token: ls.get("xrismas-token"), p_desde: desde || null });
+  if (error) { if (!fotos.size) $("fMsg").textContent = "No pude cargar las fotos. Probá de nuevo en un ratito."; return; }
+  (data || []).slice().reverse().forEach(f => { if (fotos.has(f.id)) return; fotos.set(f.id, f);
+    const b = document.createElement("button"), i = new Image(); b.type = "button"; b.setAttribute("aria-label", "Ver foto"); i.src = f.mini; i.alt = ""; b.appendChild(i);
+    b.onclick = () => fotoVer(f); $("fGrid").prepend(b); });
+  $("fMsg").textContent = fotos.size ? "Tocá una foto para guardarla en tu celular." : "Todavía no hay fotos. ¡Hacé la V con los dedos frente a la cámara!";
+}
+function fotosAbrir(){ if (!myId()) { location.hash = "#crear"; return; } fotosCargar(); }
+setInterval(() => { if (view === "fotos" && !document.hidden) fotosCargar(); }, 6000);
+async function fotoVer(f){
+  const n = ++fPide; fArchivo = null; $("fGuardar").disabled = true; $("fImg").src = f.mini; $("fVer").hidden = false;
+  try {
+    const { data, error } = await sb.rpc("foto_ver", { p_jugador: myId(), p_token: ls.get("xrismas-token"), p_id: f.id });
+    if (error || !data) throw error || new Error("vacía");
+    const bin = atob(data.split(",")[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    if (n !== fPide) return;
+    fArchivo = new File([u], "xrismas-party-" + f.creado.slice(0, 19).replace(/[^0-9]/g, "") + ".jpg", { type: "image/jpeg" });
+    if (fUrl) URL.revokeObjectURL(fUrl); fUrl = URL.createObjectURL(fArchivo); $("fImg").src = fUrl; $("fGuardar").disabled = false;
+    $("fTip").textContent = "También podés mantener apretada la foto y guardarla.";
+  } catch (e) { if (n === fPide) $("fTip").textContent = "No pude traer la foto. Cerrá y probá otra vez."; }
+}
+$("fGuardar").onclick = async () => {
+  if (!fArchivo) return;
+  const cel = matchMedia("(pointer:coarse)").matches;
+  if (cel && navigator.canShare && navigator.canShare({ files: [fArchivo] })) {
+    try { await navigator.share({ files: [fArchivo] }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = fUrl; a.download = fArchivo.name; document.body.appendChild(a); a.click(); a.remove();
+};
+$("fCerrar").onclick = () => { fPide++; $("fVer").hidden = true; };
+
 /* ---------- Pantallas ---------- */
 let view = "crear";
 function route(){
   const h = location.hash.replace("#", "") || location.pathname.split("/").filter(Boolean).pop();
-  view = ["crear", "jugar", "sala", "tablero", "torneo"].includes(h) ? h : (myId() ? "jugar" : "sala");
-  ["crear", "jugar", "sala", "tablero", "torneo"].forEach(v => $("v-" + v).hidden = v !== view);
+  view = ["crear", "jugar", "sala", "tablero", "torneo", "fotos"].includes(h) ? h : (myId() ? "jugar" : "sala");
+  ["crear", "jugar", "sala", "tablero", "torneo", "fotos"].forEach(v => $("v-" + v).hidden = v !== view);
   document.body.classList.toggle("anim", view === "sala");
   if (view === "tablero") { shownSeq = state.started ? (state.seq || 0) : null; renderTrack(); }
   if (view === "sala") renderLobby();
   if (view === "jugar") renderJugar();
+  if (view === "fotos") fotosAbrir();
   if (view === "torneo" && window.torneoRender) window.torneoRender();
   window.scrollTo(0, 0);
 }
@@ -1263,7 +1327,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261218-1520";
+const BUILD = "b20261224-1900";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1379,7 +1443,7 @@ async function wally(src, txt, ref){
       ["cuerdas", "💧", "Ondas de agua", "Mové la mano y el agua hace ondas"],
       ["elasticos", "📼", "Glitch vertical", "La cámara en blanco y negro con glitch"],
       ["nieve", "❄️", "Vidrio empañado", "Escribí con el dedo en el vidrio"],
-      ["foto", "🎄", "Foto navideña", "Hacé ✌️ y sale tu tira de 4 fotos"]
+      ["foto", "🎄", "Foto navideña", "Hacé ✌️ y te saca 2 fotos"]
     ]]
   ];
   const $ = id => document.getElementById(id);
