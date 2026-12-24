@@ -552,11 +552,15 @@ h1.cartel::after{content:"";position:absolute;inset:0;width:auto;height:auto;bor
 <!-- CELULAR: FOTOS DE LA FIESTA -->
 <style>
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fgrid button{padding:0;border:3px solid var(--white);background:var(--bg-dk);cursor:pointer;aspect-ratio:16/9;overflow:hidden}
+.fcel{position:relative}.fcel .fx,.fgrid .fsi{box-shadow:none!important}.fcel .fx{position:absolute;top:0;right:0;width:44px;height:44px;aspect-ratio:auto!important;border:0!important;background:none!important;color:#fff;font-size:16px;line-height:1;overflow:visible!important}
+.fcel .fx::before{content:'✕';display:grid;place-items:center;position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:#FFFBF2;color:var(--ink);border:3px solid var(--ink);font-weight:900}
+.fcel .fsi{position:absolute;inset:0;width:100%;height:100%;background:#C8102E!important;color:#fff;font:600 1rem Poppins,sans-serif}
+.fgrid .fmini{display:block;width:100%}
+.fgrid .fsi{border-radius:14px!important}.fgrid button{padding:0;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);background:#FFFBF2;cursor:pointer;aspect-ratio:16/9;overflow:hidden}
 .fgrid img{display:block;width:100%;height:100%;object-fit:cover}
 .fver{position:fixed;inset:0;z-index:90;background:rgba(8,16,12,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;overflow:auto}
 .fver[hidden]{display:none}
-.fver img{max-width:100%;max-height:62vh;border:4px solid #fff;background:#1E4A36;-webkit-touch-callout:default}
+.fver img{max-width:100%;max-height:62vh;border:4px solid var(--ink);border-radius:14px;background:#1E4A36;-webkit-touch-callout:default}
 .fver p{margin:0;color:#fff;text-align:center;font-size:.95rem}
 .fver .btn{max-width:420px}
 </style>
@@ -1211,9 +1215,23 @@ async function fotosCargar(){
   const { data, error } = await sb.rpc("fotos_lista", { p_jugador: myId(), p_token: ls.get("xrismas-token"), p_desde: desde || null });
   if (error) { if (!fotos.size) $("fMsg").textContent = "No pude cargar las fotos. Probá de nuevo en un ratito."; return; }
   (data || []).slice().reverse().forEach(f => { if (fotos.has(f.id)) return; fotos.set(f.id, f);
-    const b = document.createElement("button"), i = new Image(); b.type = "button"; b.setAttribute("aria-label", "Ver foto"); i.src = f.mini; i.alt = ""; b.appendChild(i);
-    b.onclick = () => fotoVer(f); $("fGrid").prepend(b); });
+    const cel = document.createElement("div"); cel.className = "fcel"; f.cel = cel;
+    const b = document.createElement("button"), i = new Image(); b.className = "fmini"; b.type = "button"; b.setAttribute("aria-label", "Ver foto"); i.src = f.mini; i.alt = ""; b.appendChild(i);
+    b.onclick = () => fotoVer(f);
+    const x = document.createElement("button"); x.type = "button"; x.className = "fx"; x.setAttribute("aria-label", "Borrar foto"); x.onclick = () => fotoBorrar(f);
+    cel.append(b, x); $("fGrid").prepend(cel); });
+  if (fotos.size) { const r = await sb.rpc("fotos_ids", { p_jugador: myId(), p_token: ls.get("xrismas-token") });   // las que alguien borró
+    if (!r.error && Array.isArray(r.data)) for (const [id, f] of fotos) if (!r.data.includes(id)) { f.cel.remove(); fotos.delete(id); } }
   $("fMsg").textContent = fotos.size ? "Tocá una foto para guardarla en tu celular." : "Todavía no hay fotos. ¡Hacé la V con los dedos frente a la cámara!";
+}
+function fotoBorrar(f){
+  const s = document.createElement("button"); s.type = "button"; s.className = "fsi"; s.textContent = "¿Borrar para todos? Tocá otra vez";
+  const t = setTimeout(() => s.remove(), 3500);
+  s.onclick = async () => { clearTimeout(t); s.disabled = true; s.textContent = "Borrando…";
+    const { error } = await sb.rpc("foto_borrar", { p_jugador: myId(), p_token: ls.get("xrismas-token"), p_id: f.id });
+    if (error) { s.textContent = "No se pudo borrar"; setTimeout(() => s.remove(), 2000); return; }
+    f.cel.remove(); fotosCargar(); };
+  f.cel.appendChild(s); s.focus();
 }
 function fotosAbrir(){ if (!myId()) { location.hash = "#crear"; return; } fotosCargar(); }
 setInterval(() => { if (view === "fotos" && !document.hidden) fotosCargar(); }, 6000);
@@ -1327,7 +1345,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261224-1900";
+const BUILD = "b20261224-1930";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
