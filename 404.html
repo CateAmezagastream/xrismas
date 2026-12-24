@@ -1313,6 +1313,7 @@ $("gateForm").addEventListener("submit", e => {
   if ($("clave").value.trim().toUpperCase() === CLAVE) { ls.set("xrismas-ok", CLAVE); $("gate").hidden = true; if (!location.hash) location.hash = "#sala"; }
   else { $("gateErr").textContent = "Esa no es la clave. Pedísela a quien organiza."; $("clave").select(); }
 });
+if (location.hash === "#crear" && myId()) history.replaceState(null, "", "#jugar");   // ya tiene personaje: si re-escanea el QR, va directo a jugar
 route(); paintAdmin(); loadPlayers(); loadState();
 
 /* ---------- Nieve (canvas, loop infinito, ~2 KB) ---------- */
