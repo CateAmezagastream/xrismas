@@ -932,7 +932,7 @@ const OBJ_ICON = { campana: "⭐", estrella: "⭐", galleta: "⭐" };
 const OBJ_NAME = { campana: "una estrella", estrella: "una estrella", galleta: "una estrella" };
 const POZO = 10, GRINCH = 25;
 const objsOf = id => { const o = (state.obj && state.obj[id]) || []; return anim && anim.id === id && anim.hide ? o.filter(x => !anim.hide.includes(x)) : o; };
-const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🦺 Encontrá al guardia de seguridad. ¡Tenés 10 segundos!","🧠 Trivia navideña","🐶 Encontrá al perro con gorro. ¡Tenés 10 segundos!","⛸️ Encontrá al que se cayó patinando. ¡Tenés 10 segundos!","🍕 Encontrá al chico de las pizzas. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná las pelis navideñas: decí todas las que reconozcas.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!","🌀 ¡Mal viaje de ácido! Te derretís… perdés el próximo turno mientras volvés a tu forma.","🍕 ¡El bajón! Te agarró hambre: retrocedé 2 casillas o traé algo para picar para todos.","😂 ¡Risa floja! Decí «tres tristes tigres tragaban turrón» sin reírte. Si te reís, perdés el turno.","🐢 Te pegó el porro de Papá Noel: todo va muuuuy leeento… perdés el próximo turno.","🌈 ¡Buen viaje! Todo es hermoso: avanzá 3 casillas flotando."];
+const PRUEBAS = ["🎅 Tu mejor imitación de Papá Noel: ¡Ho Ho Ho!","🥂 Brindo por…: decí por qué brindás ¡y todos toman!","🦺 Encontrá al guardia de seguridad. ¡Tenés 10 segundos!","🎬 Trivia de Mi Pobre Angelito y pelis navideñas de los 90","🐶 Encontrá al perro con gorro. ¡Tenés 10 segundos!","⛸️ Encontrá al que se cayó patinando. ¡Tenés 10 segundos!","🍕 Encontrá al chico de las pizzas. ¡Tenés 10 segundos!","🍪 Duende del líder: servile algo de comer o tomar a quien vaya ganando.","🎬 Adiviná las pelis navideñas: decí todas las que reconozcas.","🧠 Trivia navideña","🧠 Trivia navideña","🎄 Imitá al Grinch: mirá el video y copiálo ¡Tenés 10 segundos!","🌀 ¡Mal viaje de ácido! Te derretís… perdés el próximo turno mientras volvés a tu forma.","🍕 ¡El bajón! Te agarró hambre: retrocedé 2 casillas o traé algo para picar para todos.","😂 ¡Risa floja! Decí «tres tristes tigres tragaban turrón» sin reírte. Si te reís, perdés el turno.","🐢 Te pegó el porro de Papá Noel: todo va muuuuy leeento… perdés el próximo turno.","🌈 ¡Buen viaje! Todo es hermoso: avanzá 3 casillas flotando."];
 if (FAMILIA) Object.assign(PRUEBAS, {
   1: "🥤 Brindo por…: decí por qué brindás ¡y todos chocan sus vasos de jugo!",
   12: "🫠 ¡Te derretiste como un muñeco de nieve al sol! Perdés el próximo turno mientras te volvés a armar.",
@@ -943,6 +943,7 @@ if (FAMILIA) Object.assign(PRUEBAS, {
 const C2 = FAMILIA ? "pruebas/collage-2-fam.jpg" : "pruebas/collage-2.jpg";
 const PRUEBA_IMG = { 2: C2, 4: C2, 5: C2, 6: C2, 11: "video/grinch.mp4" };
 const PRUEBA_REF = { 2: "pruebas/ref-c2-guardia.jpg", 4: "pruebas/ref-c2-perro.jpg", 5: "pruebas/ref-c2-patinador.jpg", 6: "pruebas/ref-c2-pizzas.jpg" };
+const TRIVIA_PELIS = [["¿Cómo se llaman los dos ladrones de «Mi pobre angelito»?", "Harry y Marv"], ["¿Qué actor hace de Kevin en «Mi pobre angelito»?", "Macaulay Culkin"], ["¿A qué ciudad se va la familia de Kevin cuando se lo olvidan en casa en la primera peli?", "París"], ["¿Qué mascota tiene Buzz, el hermano mayor de Kevin?", "Una tarántula"], ["¿Qué se pone Kevin en la cara frente al espejo antes de gritar?", "Loción para después de afeitar"], ["¿En qué hotel de lujo se aloja Kevin en «Mi pobre angelito 2»?", "El Hotel Plaza"], ["¿Qué futuro presidente de Estados Unidos aparece unos segundos en «Mi pobre angelito 2»?", "Donald Trump"], ["¿Cuál es el apellido de Kevin en «Mi pobre angelito»?", "McCallister"], ["En «El extraño mundo de Jack», ¿cómo se llama el perro fantasma de Jack?", "Zero"], ["En «El extraño mundo de Jack», ¿de qué fiesta es rey Jack antes de descubrir la Navidad?", "Halloween"], ["En «El regalo prometido» (1996), ¿qué muñeco busca desesperado Arnold Schwarzenegger?", "Turbo Man"], ["En «Santa Cláusula» (1994), ¿qué actor se convierte en Papá Noel?", "Tim Allen"], ["¿Qué actor es «El joven manos de tijera» (1990)?", "Johnny Depp"], ["En «Batman vuelve» (1992), que pasa en Navidad, ¿qué villano sale de las alcantarillas?", "El Pingüino"], ["¿Quién dirigió las dos primeras «Mi pobre angelito»?", "Chris Columbus"], ["¿Qué parentesco tiene Kevin con Fuller, el nene que toma mucha Pepsi, en «Mi pobre angelito»?", "Son primos"], ["En «El extraño mundo de Jack», ¿a qué personaje navideño secuestran?", "A Papá Noel"]];
 const TRIVIA = [["¿De qué color era originalmente el traje de Papá Noel antes de la publicidad de Coca-Cola?","Verde"],["¿Cuántos renos tiene Papá Noel (sin contar a Rudolph)?","8"],["¿En qué país nació la tradición del árbol de Navidad?","Alemania"],["¿Cómo se llama el muñeco de nieve de Frozen?","Olaf"],["¿Qué se esconde en la rosca de Reyes?","Un muñequito (el niño Jesús) o un haba"],["¿Cómo se llama el reno de nariz roja?","Rudolph"],["¿En qué ciudad vive Kevin en «Mi pobre angelito 2»… perdido?","Nueva York"],["¿Qué fruta seca no puede faltar en el pan dulce?","Las pasas"],["¿Cuál es el nombre de Papá Noel en Italia?","Babbo Natale"],["¿Qué animal acompaña al Grinch?","Su perro Max"]];
 const myId = () => ls.get("xrismas-yo");
 const curId = () => state.started && state.order && state.order.length ? state.order[state.turn % state.order.length] : null;
@@ -1283,7 +1284,7 @@ if (ls.get("xrismas-ok") === CLAVE && location.hash) $("gate").hidden = true; el
 $("navb").onclick = () => { const l = $("navl"); l.hidden = !l.hidden; $("navb").setAttribute("aria-expanded", String(!l.hidden)); };
 $("navl").addEventListener("click", () => { $("navl").hidden = true; });
 $("probarBtn").onclick = () => { $("navl").hidden = true; const l = $("probarLista"); l.innerHTML = "";
-  PRUEBAS.forEach((t, k) => { if (k === 3) return; const b = document.createElement("button"); b.textContent = (l.children.length + 1) + ". " + t.slice(0, 60);
+  PRUEBAS.forEach((t, k) => { const b = document.createElement("button"); b.textContent = (l.children.length + 1) + ". " + t.slice(0, 60);
     b.onclick = async () => { $("probar").hidden = true; location.hash = "#tablero"; await wait(400); await correrPrueba(k, "Prueba", null, k, (state && state.started && curId()) || null); }; l.appendChild(b); });
   $("probar").hidden = false; };
 $("probarCerrar").onclick = () => { $("probar").hidden = true; };
@@ -1343,7 +1344,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "b20261224-2020";
+const BUILD = "b20261224-2030";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1371,8 +1372,8 @@ async function correrPrueba(k, nm, p, seq, id){
     if (PRUEBA_IMG[k]) { await show("★ Prueba para " + nm, PRUEBAS[k], 3000); await wally(PRUEBA_IMG[k], PRUEBAS[k], PRUEBA_REF[k]); }
     else if (k === 8) { await show("★ Prueba para " + nm, "🎬 ¿Cuántas pelis navideñas reconocés? Decí los nombres en voz alta. ¡Tenés 20 segundos!", 3500);
       await pelis("pruebas/pelis.jpg", "🎬 ¿Qué pelis son? ¡Decilas en voz alta!", 20); await pelis("pruebas/pelis-nombres.jpg", "✅ Las respuestas", 0, 7000); }
-    else if (k === 3 || k === 9 || k === 10) {   // la 3 era Zoom extremo: ahora es otra trivia
-      const q = TRIVIA[(seq * 7 + k) % TRIVIA.length]; card(p, "🧠 Trivia para " + nm, q[0]); await wait(12000); card(p, "🧠 Respuesta", q[1]); await wait(4000); $("ov").hidden = true; }
+    else if (k === 3 || k === 9 || k === 10) {   // la 3 (antes Zoom extremo) es la trivia de pelis
+      const T = k === 3 ? TRIVIA_PELIS : TRIVIA, q = T[(seq * 7 + k) % T.length]; card(p, (k === 3 ? "🎬 Pelis navideñas para " : "🧠 Trivia para ") + nm, q[0]); await wait(12000); card(p, "🧠 Respuesta", q[1]); await wait(4000); $("ov").hidden = true; }
     else if (k >= 12 && k !== 14) { await show("★ Prueba para " + nm, PRUEBAS[k], 5000); await viaje(k, id); }
     else await show("★ Prueba para " + nm, PRUEBAS[k], 7000);
 }
