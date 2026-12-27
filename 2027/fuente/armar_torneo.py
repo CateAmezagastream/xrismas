@@ -20,6 +20,7 @@ corte('    repasa: { nombre: "Repasá la línea"','  const REGLAS_COMUNES','''  
     ]}
   };
 ''')
+R('repasaste y qué tan prolijo. Si terminás antes, sumás por el tiempo que sobra."],\n      ["❌", "Salirte de la línea resta. Si no terminás el dibujo: <b>−50</b>."]\n    ]}\n','repasaste y qué tan prolijo. Si terminás antes, sumás por el tiempo que sobra."],\n      ["❌", "Salirte de la línea resta. Si no terminás el dibujo: <b>−50</b>."]\n    ]},\n    dibuja: { nombre: "Dibujá y que adivinen", ico: "🎨", reglas: [\n      ["📱", "A quien dibuja le llega la <b>palabra secreta a su celu</b>. ¡Que nadie la vea!"],\n      ["🤏", "<b>Pellizcá</b> y mantené para dibujar en el aire. A la derecha elegís el color o borrás con la esponja 🧽."],\n      ["🗣️", "Su equipo grita qué es. Cuando aciertan, tocá <b>¡Adivinaron!</b> (o Enter): <b>100</b> puntos y <b>3</b> más por cada segundo que sobra."]\n    ]},\n    vidrio: { nombre: "Limpiá el vidrio", ico: "🧽", reglas: [\n      ["✋", "Pasá la mano para desempañar el vidrio. ¡Ojo, que se vuelve a empañar!"],\n      ["🗣️", "Su equipo grita qué hay atrás. Cuando aciertan, tocá <b>¡Adivinaron!</b> (o Enter)."],\n      ["⏱️", "<b>100</b> puntos y <b>3</b> más por cada segundo que sobra. Si no adivinan, 0."]\n    ]}\n')
 R('fase: "armar", juego: juego || "repasa"','fase: "armar", juego: juego || "burbujas"')
 corte('  // formas de Repasá','  const DIFI','  const FORMAS = [[0, 1, 2], [3, 4, 5], [6, 7]];   // dibujos de juegos.html por dificultad\n')
 corte('  const NOMBRES = [','\n','  const NOMBRES = ["Uvas", "Cóndores", "Guanacos", "Flamencos", "Cañitas", "Asadores", "Mosquitos", "Pan Dulces"];')
@@ -28,7 +29,7 @@ corte('  async function pedir(ruta){','  /* ---------- armar equipos','''  /* --
   let caja = null, marco = null, persona = null, prep = null;
   function pantalla(){
     if (caja) return;
-    caja = el("div", "tjuego"); marco = el("iframe"); marco.allow = "camera"; marco.title = "Juego"; marco.src = "juegos.html?torneo=1&v=3";
+    caja = el("div", "tjuego"); marco = el("iframe"); marco.allow = "camera"; marco.title = "Juego"; marco.src = "juegos.html?torneo=1&v=4";
     persona = el("div", "tpersona"); caja.append(marco, persona); document.body.appendChild(caja);
   }
   function preparar(){                                  // cámara y detector de manos quedan listos para todo el torneo
@@ -45,6 +46,21 @@ corte('  async function pedir(ruta){','  /* ---------- armar equipos','''  /* --
 ''')
 corte('    const pie = el("div", "tor-foot");\n    const libre','  }\n\n  /* ---------- llave','')
 corte('  let sondeo = null, msgAhora = "";','  function anotar(','''  let msgAhora = "", latido = null;
+  function elegir(k){                                     // no se repite ninguna en toda la noche
+    const b = marco.contentWindow.bolsa27[T.juego]; if (!b) return null;
+    let us; try { us = JSON.parse(localStorage.getItem("n27-usadas")) || []; } catch (e) { us = []; }
+    const nom = x => Array.isArray(x) ? x[1] : x; let libres = b[k].filter(x => !us.includes(nom(x)));
+    if (!libres.length) { us = us.filter(u => !b[k].some(x => nom(x) === u)); libres = b[k]; }
+    const x = libres[Math.floor(Math.random() * libres.length)]; us.push(nom(x)); try { localStorage.setItem("n27-usadas", JSON.stringify(us)); } catch (e) {}
+    return x;
+  }
+  async function fotoEquipo(e){
+    const id = T.fase; try { await preparar(); } catch (x) { return; }
+    if (T.fase !== id) return;
+    persona.textContent = ""; caja.classList.add("ver");
+    await marco.contentWindow.torneoTurno({ juego: "foto", foto: true, d: 0, equipo: e.nombre, color: COLORES[e.color][0], jugador: "", nombres: e.miembros.map(i => (jug(i) || {}).nombre || "").filter(Boolean).join(" · ") });
+    if (caja) caja.classList.remove("ver");
+  }
   async function jugarTurno(){
     const c = actual(); if (!c || T.esperando) return;
     const t = turnoDe(c), nombre = t.p ? t.p.nombre : "Jugador";
@@ -61,8 +77,15 @@ corte('  let sondeo = null, msgAhora = "";','  function anotar(','''  let msgAho
     let antes = 0; clearInterval(latido);
     latido = setInterval(() => { let p = 0; try { const x = marco.contentWindow.xmasPartida(); p = x ? x.pts : 0; } catch (e) {}
       if (p !== antes) { const cl = p > antes ? "salta" : "sacude"; persona.classList.remove("salta", "sacude"); void persona.offsetWidth; persona.classList.add(cl); antes = p; } }, 120);
-    const pts = await marco.contentWindow.torneoTurno({ juego: T.juego === "repasa" ? "repasa" : "estrellas", d: t.k, forma: c.m.formas[t.k], color: COLORES[t.e.color][0], jugador: nombre, equipo: t.e.nombre });
-    clearInterval(latido); if (caja) caja.classList.remove("ver");
+    const palabra = elegir(t.k); let aviso = null;
+    if (T.juego === "dibuja" && t.id) {                    // la palabra viaja al celu de quien dibuja
+      const mandar = () => { if (window.canal27) window.canal27.send({ type: "broadcast", event: "palabra", payload: { id: t.id, palabra, color: COLORES[t.e.color][0] } }); };
+      window.palabraVista = d => { if (d && d.id === t.id && marco) { clearInterval(aviso); marco.contentWindow.torneoVista(); } };
+      setTimeout(mandar, 60); aviso = setInterval(mandar, 1500);
+    }
+    const pts = await marco.contentWindow.torneoTurno({ palabra, juego: T.juego === "burbujas" ? "estrellas" : T.juego, d: t.k, forma: c.m.formas[t.k], color: COLORES[t.e.color][0], jugador: nombre, equipo: t.e.nombre });
+    clearInterval(latido); clearInterval(aviso); window.palabraVista = null; if (caja) caja.classList.remove("ver");
+    if (T.juego === "dibuja" && window.canal27) window.canal27.send({ type: "broadcast", event: "palabra", payload: { id: t.id, fin: true } });
     if (pts == null) { T.esperando = null; guardar(); render(); return; }    // salió con la ✕: el turno se vuelve a jugar
     anotar(Math.round(pts), 0);
   }
@@ -85,11 +108,17 @@ s=s.replace('prepararTouch','prepararCam').replace('cargaTouch','carga')
 R('Elegí el juego y armá equipos de 3 con los jugadores de la Sala','Elegí el juego y armá equipos de hasta 3 con los personajes de la Sala')
 R('    der.appendChild(lista);\n    const bt = el("div", "tbtns"); bt.style.marginTop = "14px";','    const bt = el("div", "tbtns"); bt.style.margin = "0 0 14px";')
 R('    der.appendChild(bt); g.appendChild(der);\n    root.appendChild(g);\n','    der.append(bt, lista); g.appendChild(der);\n    root.appendChild(g);\n')
+R('    [["Revancha (mismos equipos)"','    if (pos[0] != null) { const b = el("button", "btn main", "📸 Foto de los campeones"); b.type = "button"; b.onclick = () => fotoEquipo(T.equipos[pos[0]]); pie.appendChild(b); }\n    [["Revancha (mismos equipos)"')
+# en el celu de quien dibuja: la palabra secreta
+R('  /* ---------- pintar ---------- */','  /* ---------- en el celu: palabra secreta ---------- */\n  let papel = null;\n  window.palabraCel = d => {\n    if (!d || typeof myId !== "function" || d.id !== myId() || visible()) return;\n    if (d.fin) { if (papel) papel.remove(); papel = null; return; }\n    if (!papel) { papel = el("div", "tpapel"); document.body.appendChild(papel); if (navigator.vibrate) navigator.vibrate([120, 60, 120]); }\n    if (papel.dataset.p !== d.palabra) { papel.dataset.p = d.palabra; papel.textContent = ""; const c = el("div", "hoja"); c.append(el("small", null, "🤫 Tu palabra secreta"), el("b", null, String(d.palabra)), el("p", null, "Dibujala en el aire con la mano. ¡No hables y que nadie la vea!")); papel.appendChild(c); }\n    if (window.canal27) window.canal27.send({ type: "broadcast", event: "vista", payload: { id: d.id } });\n  };\n\n  /* ---------- pintar ---------- */')
 print([w for w in ('Touch','navide','copos','Xris','pedir(','sondeo','confirm(','alert(') if w in s])
 open(X+'2027/torneo.js','w',encoding='utf-8').write(s)
 c=open(X+'torneo.css',encoding='utf-8').read()
 c=c.replace('linear-gradient(#2A5E46 74%,var(--snow) 74%)','linear-gradient(#2A2263,#C8688F 72%,#4F9F5B 73%)').replace('.tpl b{','.tpl b{color:#fff;text-shadow:0 2px 0 var(--ink);').replace('rgba(31,59,44','rgba(43,36,32').replace('rgba(15,46,32','rgba(21,24,74').replace('(proyector + moderadora en la Mac)','2027')
-c+='''/* pantalla de juego */
+c+='''.tpapel{position:fixed;inset:0;z-index:95;background:#2A2263;display:grid;place-items:center;padding:20px}
+.tpapel .hoja{background:var(--panel);border:5px solid var(--ink);border-radius:26px;box-shadow:0 12px 0 var(--ink);padding:30px 22px;text-align:center;max-width:420px;width:100%;color:var(--ink);font-family:var(--pixel)}
+.tpapel small{font-size:1.1rem;font-weight:700}.tpapel b{display:block;font-weight:900;font-size:clamp(2.2rem,12vw,3.6rem);line-height:1.08;color:var(--frame);margin:18px 0;text-transform:uppercase;overflow-wrap:anywhere}.tpapel p{margin:0;font-weight:600}
+/* pantalla de juego */
 .tor-top{background:var(--panel);border:5px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:10px 22px;margin-bottom:8px}
 .tor-top h2{color:var(--frame);text-shadow:none;font-size:clamp(1.5rem,2.6vw,2.8rem);line-height:1.15}.tor-top .sub{color:var(--ink);text-shadow:none;font-size:clamp(.95rem,1.25vw,1.3rem)}
 .tor-foot{opacity:1;padding-bottom:10px}

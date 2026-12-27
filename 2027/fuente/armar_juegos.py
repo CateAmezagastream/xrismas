@@ -98,4 +98,27 @@ function finTurno(p, det){
 }
 
 /* ================= flujo ================= */''')
+# ---- los seis juegos nuevos (juegos_mas.js)
+R('/* ================= flujo ================= */',open('juegos_mas.js',encoding='utf-8').read()+'/* ================= flujo ================= */')
+R('  const lm = r?.landmarks?.[0];','  crudas = r?.landmarks || [];\n  const lm = crudas[0];')
+R('partida = juegoAct === "estrellas" ? nuevaEstrellas(dificultad.estrellas) : nuevaRepasa(dificultad.repasa);','crudas = []; mandos([]); $("album").hidden = true;\n  if (manos) manos.setOptions({ numHands: DOS_MANOS.includes(juegoAct) ? 2 : 1 });\n  partida = NUEVA[juegoAct]();')
+R('(p.juego === "estrellas" ? "⭐ Atrapá los deseos" : "✏️ Repasá la línea")','TITULO[p.juego]'); R('juegoAct === "estrellas" ? "Atrapá los deseos" : "Repasá la línea"','TITULO[juegoAct]')
+R('const dificultad = { estrellas: 0, repasa: 0 };','const dificultad = { estrellas: 0, repasa: 0, dibuja: 0, vidrio: 0 };')
+R('const j = card.dataset.juego, d = dificultad[j];','const j = card.dataset.juego, d = dificultad[j]; if (d == null) return;')
+R('function salir(){\n','function salir(){\n  mandos([]); $("album").hidden = true;\n')
+R('window.torneoTurno = o =>','window.torneoVista = () => { if (partida) partida.vista = true; };\n  window.torneoTurno = o =>')
+R('<div class="aviso" id="cargando" hidden>','<div class="mandos" id="mandos" hidden></div>\n  <div class="album" id="album" hidden><div class="fotos"></div><div class="abtn"><button type="button" class="play alt repetir">✕ Sacar otras</button><button type="button" class="play listo">Listo →</button></div></div>\n  <div class="aviso" id="cargando" hidden>')
+def tarj(j,ico,tit,lis,niv):
+    seg='      <div class="seg" role="group" aria-label="Dificultad"><button type="button" data-d="0" aria-pressed="true">Fácil</button><button type="button" data-d="1" aria-pressed="false">Media</button><button type="button" data-d="2" aria-pressed="false">Difícil</button></div>\n' if niv else ''
+    return f'    <section class="card" data-juego="{j}">\n      <div class="ico">{ico}</div>\n      <h2>{tit}</h2>\n      <ul>\n'+''.join(f'        <li><span>{a}</span><span>{b}</span></li>\n' for a,b in lis)+'      </ul>\n'+seg+'      <button type="button" class="play">Jugar</button>\n'+('      <div class="record"></div>\n' if niv else '')+'    </section>\n'
+mas=tarj('dibuja','🎨','Dibujá y que adivinen',[('🤫','Mirá la palabra secreta y dibujala en el aire con el pellizco.'),('🗣️','Tu equipo grita qué es. Más rápido, <b>más puntos</b>.')],1)
+mas+=tarj('vidrio','🧽','Limpiá el vidrio',[('✋','Pasá la mano y desempañá el vidrio.'),('🤔','¿Qué hay atrás? Adivinen antes de que se acabe el tiempo.')],1)
+mas+='  </div>\n  <h2 class="grupo">Para divertirse</h2>\n  <div class="cards chicas">\n'
+mas+=tarj('foto','📸','Foto 2027',[('✌️','Hagan la V: salen <b>2 fotos</b>, una a color y una en blanco y negro.')],0)
+mas+=tarj('matrix','🍇','Matrix 2027',[('✋','Uvas y estrellas que siguen tus manos.')],0)
+mas+=tarj('pileta','🌊','La pileta',[('✋','Mové la mano y el agua hace ondas.')],0)
+mas+=tarj('portal','🎆','Portal',[('🙌','Abrí las manos y aparecen los fuegos de Mendoza.')],0)
+i=s.index('  </div>\n\n  <div class="como">'); s=s[:i]+mas+s[i:]
+R('  <div class="cards">\n','  <h2 class="grupo">Con puntos <a href="./#torneo">🏆 Jugarlos en equipos</a></h2>\n  <div class="cards">\n')
+R('/* ---------- juego ---------- */','.cards{width:min(1180px,100%)}.cards.chicas{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.cards .play{margin-top:auto}.seg+.play{margin-top:0}\n.grupo{width:min(1180px,100%);margin:6px 0 -6px;font-family:var(--pixel);font-weight:900;font-size:clamp(1.3rem,2.6vw,1.9rem);color:var(--panel);text-shadow:0 3px 0 var(--ink);display:flex;gap:16px;align-items:center;flex-wrap:wrap}\n.grupo a{font-size:1rem;font-weight:800;color:var(--ink);text-shadow:none;text-decoration:none;background:var(--gold);border:3px solid var(--ink);border-radius:999px;padding:6px 16px;box-shadow:0 4px 0 var(--ink)}\n/* ---------- juego ---------- */\n.mandos{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:26px;z-index:3;display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}.mandos[hidden],.album[hidden]{display:none}\n.mandos.medio{right:auto;left:50%;transform:translateX(-50%)}.play.alt{background:#fff;color:var(--ink)}.play.si{background:#54B86A}\n.album{position:absolute;inset:0;z-index:4;background:url("img/fondo.webp?v=1") center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:3vh 3vw}\n.album .fotos{display:flex;gap:2.4vw;flex-wrap:wrap;justify-content:center}.album figure{margin:0;display:flex;flex-direction:column;gap:14px;align-items:center;width:min(45vw,110vh)}.album img{width:100%;border:5px solid var(--ink);border-radius:18px;box-shadow:0 10px 0 var(--ink)}\n.album figure:nth-child(1){transform:rotate(-1.2deg)}.album figure:nth-child(2){transform:rotate(1.2deg)}.album a{text-decoration:none;background:var(--gold);color:var(--ink)}.abtn{display:flex;gap:14px}\n@media (max-width:700px){.album figure{width:80vw}}')
 open(X+'2027/juegos.html','w',encoding='utf-8').write(s); print([w for w in('Xmas','navide','🎄','nieve','Navidad') if w in s])

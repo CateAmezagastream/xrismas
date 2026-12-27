@@ -12,6 +12,16 @@
       ["✏️", "<b>Pellizcá</b> y mantené para pintar arriba del dibujo. Los dos equipos repasan el mismo."],
       ["🔍", "Al final un <b>láser</b> revisa cuánto repasaste y qué tan prolijo. Si terminás antes, sumás por el tiempo que sobra."],
       ["❌", "Salirte de la línea resta. Si no terminás el dibujo: <b>−50</b>."]
+    ]},
+    dibuja: { nombre: "Dibujá y que adivinen", ico: "🎨", reglas: [
+      ["📱", "A quien dibuja le llega la <b>palabra secreta a su celu</b>. ¡Que nadie la vea!"],
+      ["🤏", "<b>Pellizcá</b> y mantené para dibujar en el aire. A la derecha elegís el color o borrás con la esponja 🧽."],
+      ["🗣️", "Su equipo grita qué es. Cuando aciertan, tocá <b>¡Adivinaron!</b> (o Enter): <b>100</b> puntos y <b>3</b> más por cada segundo que sobra."]
+    ]},
+    vidrio: { nombre: "Limpiá el vidrio", ico: "🧽", reglas: [
+      ["✋", "Pasá la mano para desempañar el vidrio. ¡Ojo, que se vuelve a empañar!"],
+      ["🗣️", "Su equipo grita qué hay atrás. Cuando aciertan, tocá <b>¡Adivinaron!</b> (o Enter)."],
+      ["⏱️", "<b>100</b> puntos y <b>3</b> más por cada segundo que sobra. Si no adivinan, 0."]
     ]}
   };
   const REGLAS_COMUNES = [
@@ -42,7 +52,7 @@
   let caja = null, marco = null, persona = null, prep = null;
   function pantalla(){
     if (caja) return;
-    caja = el("div", "tjuego"); marco = el("iframe"); marco.allow = "camera"; marco.title = "Juego"; marco.src = "juegos.html?torneo=1&v=3";
+    caja = el("div", "tjuego"); marco = el("iframe"); marco.allow = "camera"; marco.title = "Juego"; marco.src = "juegos.html?torneo=1&v=4";
     persona = el("div", "tpersona"); caja.append(marco, persona); document.body.appendChild(caja);
   }
   function preparar(){                                  // cámara y detector de manos quedan listos para todo el torneo
@@ -189,6 +199,21 @@
   }
 
   let msgAhora = "", latido = null;
+  function elegir(k){                                     // no se repite ninguna en toda la noche
+    const b = marco.contentWindow.bolsa27[T.juego]; if (!b) return null;
+    let us; try { us = JSON.parse(localStorage.getItem("n27-usadas")) || []; } catch (e) { us = []; }
+    const nom = x => Array.isArray(x) ? x[1] : x; let libres = b[k].filter(x => !us.includes(nom(x)));
+    if (!libres.length) { us = us.filter(u => !b[k].some(x => nom(x) === u)); libres = b[k]; }
+    const x = libres[Math.floor(Math.random() * libres.length)]; us.push(nom(x)); try { localStorage.setItem("n27-usadas", JSON.stringify(us)); } catch (e) {}
+    return x;
+  }
+  async function fotoEquipo(e){
+    const id = T.fase; try { await preparar(); } catch (x) { return; }
+    if (T.fase !== id) return;
+    persona.textContent = ""; caja.classList.add("ver");
+    await marco.contentWindow.torneoTurno({ juego: "foto", foto: true, d: 0, equipo: e.nombre, color: COLORES[e.color][0], jugador: "", nombres: e.miembros.map(i => (jug(i) || {}).nombre || "").filter(Boolean).join(" · ") });
+    if (caja) caja.classList.remove("ver");
+  }
   async function jugarTurno(){
     const c = actual(); if (!c || T.esperando) return;
     const t = turnoDe(c), nombre = t.p ? t.p.nombre : "Jugador";
@@ -205,8 +230,15 @@
     let antes = 0; clearInterval(latido);
     latido = setInterval(() => { let p = 0; try { const x = marco.contentWindow.xmasPartida(); p = x ? x.pts : 0; } catch (e) {}
       if (p !== antes) { const cl = p > antes ? "salta" : "sacude"; persona.classList.remove("salta", "sacude"); void persona.offsetWidth; persona.classList.add(cl); antes = p; } }, 120);
-    const pts = await marco.contentWindow.torneoTurno({ juego: T.juego === "repasa" ? "repasa" : "estrellas", d: t.k, forma: c.m.formas[t.k], color: COLORES[t.e.color][0], jugador: nombre, equipo: t.e.nombre });
-    clearInterval(latido); if (caja) caja.classList.remove("ver");
+    const palabra = elegir(t.k); let aviso = null;
+    if (T.juego === "dibuja" && t.id) {                    // la palabra viaja al celu de quien dibuja
+      const mandar = () => { if (window.canal27) window.canal27.send({ type: "broadcast", event: "palabra", payload: { id: t.id, palabra, color: COLORES[t.e.color][0] } }); };
+      window.palabraVista = d => { if (d && d.id === t.id && marco) { clearInterval(aviso); marco.contentWindow.torneoVista(); } };
+      setTimeout(mandar, 60); aviso = setInterval(mandar, 1500);
+    }
+    const pts = await marco.contentWindow.torneoTurno({ palabra, juego: T.juego === "burbujas" ? "estrellas" : T.juego, d: t.k, forma: c.m.formas[t.k], color: COLORES[t.e.color][0], jugador: nombre, equipo: t.e.nombre });
+    clearInterval(latido); clearInterval(aviso); window.palabraVista = null; if (caja) caja.classList.remove("ver");
+    if (T.juego === "dibuja" && window.canal27) window.canal27.send({ type: "broadcast", event: "palabra", payload: { id: t.id, fin: true } });
     if (pts == null) { T.esperando = null; guardar(); render(); return; }    // salió con la ✕: el turno se vuelve a jugar
     anotar(Math.round(pts), 0);
   }
@@ -361,6 +393,7 @@
     });
     root.appendChild(pod);
     const pie = el("div", "tor-foot");
+    if (pos[0] != null) { const b = el("button", "btn main", "📸 Foto de los campeones"); b.type = "button"; b.onclick = () => fotoEquipo(T.equipos[pos[0]]); pie.appendChild(b); }
     [["Revancha (mismos equipos)", () => { crearLlave(); T.fase = "reglas"; T.ultimo = null; guardar(); render(); prepararCam(); }],
      ["Armar equipos nuevos", () => { T.fase = "armar"; T.llave = null; guardar(); render(); }],
      ["Volver a la Sala", () => { location.hash = "#sala"; }]]
@@ -368,6 +401,16 @@
     root.appendChild(pie);
     if (typeof confetti === "function" && !vistaPodio.hecho) { vistaPodio.hecho = true; confetti(240); setTimeout(() => { vistaPodio.hecho = false; }, 8000); }
   }
+
+  /* ---------- en el celu: palabra secreta ---------- */
+  let papel = null;
+  window.palabraCel = d => {
+    if (!d || typeof myId !== "function" || d.id !== myId() || visible()) return;
+    if (d.fin) { if (papel) papel.remove(); papel = null; return; }
+    if (!papel) { papel = el("div", "tpapel"); document.body.appendChild(papel); if (navigator.vibrate) navigator.vibrate([120, 60, 120]); }
+    if (papel.dataset.p !== d.palabra) { papel.dataset.p = d.palabra; papel.textContent = ""; const c = el("div", "hoja"); c.append(el("small", null, "🤫 Tu palabra secreta"), el("b", null, String(d.palabra)), el("p", null, "Dibujala en el aire con la mano. ¡No hables y que nadie la vea!")); papel.appendChild(c); }
+    if (window.canal27) window.canal27.send({ type: "broadcast", event: "vista", payload: { id: d.id } });
+  };
 
   /* ---------- pintar ---------- */
   let nPlayers = -1;

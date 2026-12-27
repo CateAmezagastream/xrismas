@@ -11,7 +11,7 @@ def corte(a,b,new=''):
 J=lambda o:json.dumps(o,ensure_ascii=False)
 # ---- identidad
 R('<title>Xrismas Party</title>','<title>¡Feliz 2027!</title>')
-s=s.replace('"xrismas-','"n27-').replace('sb.channel("n27-','sb.channel("n27-'); R('sb.channel("xrismas")','sb.channel("n27")')
+s=s.replace('"xrismas-','"n27-').replace('sb.channel("n27-','sb.channel("n27-'); R('  sb.channel("xrismas")\n','  (window.canal27 = sb.channel("n27"))\n    .on("broadcast", { event: "palabra" }, p => window.palabraCel && window.palabraCel(p.payload))\n    .on("broadcast", { event: "vista" }, p => window.palabraVista && window.palabraVista(p.payload))\n')
 s=s.replace('<h1 class="cartel"><span>Xrismas Party</span><i class="nieveTop" aria-hidden="true"></i></h1>','<h1 class="cartel"><span>¡Feliz 2027!</span></h1>')
 R('<h1 class="cartel"><span>Fotos</span><i class="nieveTop" aria-hidden="true"></i></h1>','<h1 class="cartel"><span>Fotos</span></h1>')
 R('CFG.clave || "XMAS2026"','CFG.clave || "FELIZ2027"')
@@ -21,8 +21,8 @@ corte('    <div class="modo" role="group"','\n'); corte('document.querySelectorA
 R('<a href="./">🏠 Portada</a><a href="#sala">🎄 Sala</a>','<a href="./">🏠 Portada</a><a href="#sala">🎆 Sala</a>'); R('<a href="#torneo">🏆 Torneo</a>','<a href="#torneo">🏆 Juegos en equipos</a>')
 corte('  <button class="btn big" id="irFotos"','\n'); corte('$("irFotos").onclick','\n')
 # ---- sin Touch ni torneo
-i=s.index('<!-- ===== JUEGOS DE TOUCH'); s=s[:i]+'<script src="torneo.js?v=1"></script>\n</body>\n</html>\n'
-R('<button class="btn main big" id="start" type="button" disabled>¡Empezar el juego!</button>','<button class="btn main big" id="start" type="button" disabled>¡Empezar el juego!</button>\n      <button class="btn" type="button" style="width:100%;margin-top:14px" onclick="location.hash=\'#torneo\'">🏆 Juegos en equipos (con la mano)</button>')
+i=s.index('<!-- ===== JUEGOS DE TOUCH'); s=s[:i]+'<script src="torneo.js?v=2"></script>\n</body>\n</html>\n'
+R('<button class="btn main big" id="start" type="button" disabled>¡Empezar el juego!</button>','<button class="btn main big" id="start" type="button" disabled>¡Empezar el juego!</button>\n      <button class="btn" type="button" style="width:100%;margin-top:14px" onclick="location.hash=\'#torneo\'">🏆 Juegos en equipos</button>')
 # ---- ropa
 arr=[["60_arriba_remera_2027","Remera 2027"],["61_arriba_hawaiana_rosa","Camisa hawaiana rosa"],["62_arriba_hawaiana_mar","Camisa hawaiana azul"],["64_arriba_remera_mendoza","Remera Mendoza"],["63_arriba_remera_fuegos","Remera de fuegos"],["65_arriba_lino_blanco","Camisa de lino"],["66_arriba_musculosa_uvas","Musculosa de uvas"],["67_arriba_musculosa_verano","Musculosa sol"],["68_arriba_musculosa_flores","Musculosa de flores"],["69_arriba_malla_rayas","Malla a rayas"],["6a_arriba_top_celeste","Top a rayas"],["1e_arriba_top_brillos","Top de brillos"],["1d_arriba_traje_moño","Traje con moño"],["10_arriba_remera_rayas","Remera a rayas"],["1l_arriba_camiseta_argentina","Camiseta Argentina"],["1m_arriba_camiseta_boca","Camiseta de Boca"],["1n_arriba_camiseta_river","Camiseta de River"],["1o_arriba_camiseta_barca","Camiseta del Barça"],["1p_arriba_camiseta_madrid","Camiseta del Madrid"],["1q_arriba_musculosa_lakers","Musculosa amarilla 23"],["1r_arriba_musculosa_bulls","Musculosa roja 23"]]
 aba=[["70_abajo_malla_flores","Malla de flores"],["71_abajo_malla_rayas","Malla a rayas"],["72_abajo_malla_uvas","Malla de uvas"],["73_abajo_bermuda_beige","Bermuda"],["74_abajo_short_jean","Short de jean"],["75_abajo_pollera_flores","Pollera de flores"],["76_abajo_pollera_volados","Pollera con volados"],["77_abajo_pareo","Pareo"],["22_abajo_pollera_jean","Pollera de jean"],["20_abajo_jean_doblado","Jean doblado"],["2c_abajo_jean_baggy","Jean ancho"]]
@@ -153,6 +153,7 @@ i=s.index('h1.cartel .nieveTop{'); j=s.index('@keyframes cartel{'); s=s[:i]+'h1.
 s=re.sub(r'@keyframes nieveTop\{[^\n]*\n','',s); s=s.replace('url("cartel.webp")','url("img/cartel271.webp")').replace('aspect-ratio:900/281','aspect-ratio:798/253')
 s=re.sub(r'(?m)^#tsvg \.bnSnow\{[^\n]*\n','',s); i=s.index('/* Santa: ciclo'); j=s.index('/* Sala divertida */'); s=s[:i]+s[j:]
 s=re.sub(r'body\{background:url\("fondo\.webp[^\n]*\n','body{background:url("img/fondo.webp?v=1") center top/cover no-repeat fixed #2F7A4C}\n',s); s=re.sub(r'html\.familia body\{[^\n]*\n','',s)
+s=s.replace("torneo.css?v=1","torneo.css?v=2")
 CSS='''
 /* ===== Año Nuevo 2027 · verano en Mendoza ===== */
 :root{--bg:#2A2263;--panel:#FFF6E3;--frame:#F0503F;--gold:#FFC63B;--gold-dk:#D99A1E;--snow:#4F9F5B}

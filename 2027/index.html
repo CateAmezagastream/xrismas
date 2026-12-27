@@ -456,7 +456,7 @@ h1.cartel::after{content:none}
 #gate h1.cartel{width:min(84%,400px)}
 @media (max-width:700px){body{background-attachment:scroll}}
 </style>
-<link rel="stylesheet" href="torneo.css?v=1">
+<link rel="stylesheet" href="torneo.css?v=2">
 </head>
 <body>
 <canvas class="snowbg" id="snowbg" aria-hidden="true"></canvas>
@@ -614,7 +614,7 @@ h1.cartel::after{content:none}
       </div>
       <div class="lobby-grid" id="lobbyGrid"></div>
       <button class="btn main big" id="start" type="button" disabled>¡Empezar el juego!</button>
-      <button class="btn" type="button" style="width:100%;margin-top:14px" onclick="location.hash='#torneo'">🏆 Juegos en equipos (con la mano)</button>
+      <button class="btn" type="button" style="width:100%;margin-top:14px" onclick="location.hash='#torneo'">🏆 Juegos en equipos</button>
       <div class="admin" id="adminLogin">
         <label for="adminKey">Clave de organizadora</label>
         <input id="adminKey" type="password" autocomplete="off">
@@ -928,7 +928,9 @@ async function saveState(s){
   if (error) throw error;
 }
 if (sb) {
-  sb.channel("n27")
+  (window.canal27 = sb.channel("n27"))
+    .on("broadcast", { event: "palabra" }, p => window.palabraCel && window.palabraCel(p.payload))
+    .on("broadcast", { event: "vista" }, p => window.palabraVista && window.palabraVista(p.payload))
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "avatares27" }, () => loadPlayers())
     .on("postgres_changes", { event: "*", schema: "public", table: "partida27" }, p => { if (p.new && p.new.estado) { const prev = state; state = p.new.estado; onState(prev); } })
     .subscribe();
@@ -1268,7 +1270,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "n20261228-0010";
+const BUILD = "n20261228-0011";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
@@ -1337,6 +1339,6 @@ async function wally(src, txt, ref){
   wt.textContent = "⏰"; await wait(2500); w.remove();
 }
 </script>
-<script src="torneo.js?v=1"></script>
+<script src="torneo.js?v=2"></script>
 </body>
 </html>
