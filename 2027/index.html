@@ -449,6 +449,11 @@ h1.cartel::after{content:none}
 .track.fx-bueno{animation:none!important;filter:none!important}
 .hint{font-weight:500}
 .gate{background:url("img/fondo.webp?v=1") center/cover no-repeat #2A2263!important}
+.boardwrap{overflow:hidden}
+.boardwrap::before,.boardwrap::after{content:"";position:absolute;top:50%;width:min(100vw,159.73vh);aspect-ratio:1920/1202;background:url("img/tablero.webp?v=1") center/100% 100%;transform:translateY(-50%) scaleX(-1)}
+.boardwrap::before{right:calc(50% + min(50vw,79.865vh) - 1px)}.boardwrap::after{left:calc(50% + min(50vw,79.865vh) - 1px);transform:translateY(-50%)}
+.track{z-index:1}
+#gate h1.cartel{width:min(84%,400px)}
 @media (max-width:700px){body{background-attachment:scroll}}
 </style>
 </head>
@@ -1261,7 +1266,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "n20261228-0007";
+const BUILD = "n20261228-0009";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
