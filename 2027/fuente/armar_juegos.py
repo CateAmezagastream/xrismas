@@ -1,0 +1,72 @@
+import re
+X='/home/claude/xrismas/'; s=open(X+'juegos.html',encoding='utf-8').read()
+def R(a,b,n=1):
+    global s
+    assert s.count(a)==n,(s.count(a),a[:80]); s=s.replace(a,b)
+def corte(a,b,new):
+    global s
+    i=s.index(a); j=s.index(b,i+len(a)); s=s[:i]+new+s[j:]
+R('Juegos de Xmas Party · Jugá con tu mano','Juegos de Año Nuevo 2027 · Jugá con tu mano'); R('content="Juegos de Xmas Party 🎄"','content="Juegos de Año Nuevo 2027 🎆"')
+s=s.replace('Atrapá estrellas y repasá dibujos navideños','Atrapá deseos y repasá dibujos de Año Nuevo'); R('/xrismas/cartel.webp','/xrismas/2027/img/cartel271.webp'); R('content="#1E4A36"','content="#2A2263"')
+R('src="cartel.webp" alt="Xmas Party" width="900" height="281"','src="img/cartel271.webp?v=1" alt="¡Feliz 2027!" width="798" height="253"')
+s=s.replace('Fredoka:wght@500;600;700&family=DM+Sans:wght@500;700','Poppins:wght@500;600;700;800;900').replace('"Fredoka","Trebuchet MS"','"Poppins","Trebuchet MS"').replace('"DM Sans",system-ui','"Poppins",system-ui')
+R('--bg:#1E4A36; --bg-dk:#0F2E20; --panel:#FFF6E6; --frame:#C8102E; --frame-dk:#8E0B21;','--bg:#2A2263; --bg-dk:#15184A; --panel:#FFF6E3; --frame:#F0503F; --frame-dk:#2B2420;'); R('--ink:#1F3B2C; --gold:#F2C14E;','--ink:#2B2420; --gold:#FFC63B;')
+R('html{background:#0F2E20}','html{background:#15184A}'); R('radial-gradient(120% 90% at 50% 0%,#2A5E46 0%,var(--bg) 45%,var(--bg-dk) 100%) fixed','url("img/fondo.webp?v=1") center top/cover no-repeat fixed #2F7A4C')
+s=s.replace('rgba(15,46,32','rgba(21,24,74').replace('#D6EBDD','#FFF6E3').replace('#A9C9B6','#FFF6E3').replace('rgba(31,59,44','rgba(43,36,32')
+R('const C = { ink: "#1F3B2C", panel: "#FFF6E6", frame: "#C8102E", gold: "#F2C14E"','const C = { ink: "#2B2420", panel: "#FFF6E3", frame: "#F0503F", gold: "#FFC63B"'); R('"#2A5E46"); g.addColorStop(.5, "#1E4A36"); g.addColorStop(1, "#0F2E20")','"#6B4097"); g.addColorStop(.5, "#2A2263"); g.addColorStop(1, "#15184A")')
+s=s.replace('font-weight:700;color:var(--frame);font-size:1.7rem','font-weight:900;color:var(--frame);font-size:1.6rem')
+# juego 1: deseos, uvas y mosquitos
+corte('      <h2>Atrapá estrellas</h2>','      <div class="seg"','''      <h2>Atrapá los deseos</h2>
+      <ul>
+        <li><span>⭐</span><span>Pellizcá los deseos antes de que se escapen: <b>+10</b>. Varios seguidos hacen <b>combo</b>.</span></li>
+        <li><span>🍇</span><span>Las uvas de la suerte valen <b>doble</b>.</span></li>
+        <li><span>🦟</span><span>¡No toques al mosquito! Te saca <b>15</b>. Cada deseo que se escapa: <b>−5</b>.</span></li>
+      </ul>
+''')
+R('titulo: "⭐ Atrapá estrellas"','titulo: "⭐ Atrapá los deseos"'); s=s.replace('"⭐ Atrapá estrellas" :','"⭐ Atrapá los deseos" :').replace('"Atrapá estrellas" :','"Atrapá los deseos" :')
+R('ang: Math.random() * 6, fuera: 0 });','ang: Math.random() * 6, fuera: 0, k: ((x) => x < .16 ? "mosco" : x < .34 ? "uva" : "deseo")(Math.random()) });')
+R('      if (mejor) {\n','''      if (mejor && mejor.k === "mosco") {
+        p.pts -= 15; p.picaduras = (p.picaduras || 0) + 1; p.combo = 0; flotar(mejor.x, mejor.y, "🦟 −15", C.red); explotar(mejor.x, mejor.y, "#8D6BC0", 14); p.est.splice(p.est.indexOf(mejor), 1);
+      } else if (mejor) {
+''')
+R('const gana = EST.PUNTOS * p.combo;','const gana = EST.PUNTOS * p.combo * (mejor.k === "uva" ? 2 : 1);')
+R('explotar(mejor.x, mejor.y, C.gold, 18);','explotar(mejor.x, mejor.y, mejor.k === "uva" ? "#A45BD0" : C.gold, 18);')
+R('          e.fuera = .001; p.pts -= EST.ESCAPE;','          if (e.k === "mosco") { p.est.splice(i, 1); continue; }\n          e.fuera = .001; p.pts -= EST.ESCAPE;')
+R('      estrella(e.x, e.y, e.r, e.ang, e.fuera ? C.red : C.gold, e.fuera ? 1 - e.fuera / .6 : 1);','      const al = e.fuera ? 1 - e.fuera / .6 : 1;\n      if (e.k === "uva") uva(e.x, e.y, e.r, Math.sin(e.fase) * .25, al); else if (e.k === "mosco") mosquito(e.x + Math.sin(t / 60) * 3, e.y + Math.cos(t / 47) * 3, e.r, t); else estrella(e.x, e.y, e.r, e.ang, e.fuera ? C.red : C.gold, al);')
+R('[["Estrellas atrapadas", p.atrapadas], ["Se escaparon",','[["Atrapaste", p.atrapadas], ["Picaduras de mosquito", p.picaduras ? `${p.picaduras} (−${p.picaduras * 15})` : "0"], ["Se escaparon",')
+R('function estrella(x, y, r, ang, color, alfa){','''function uva(x, y, r, ang, alfa){
+  ctx.save(); ctx.globalAlpha = alfa; ctx.translate(x, y); ctx.rotate(ang); ctx.lineWidth = Math.max(2.5, r * .07); ctx.strokeStyle = C.ink; const q = r * .27;
+  ctx.beginPath(); ctx.moveTo(0, -r * .5); ctx.quadraticCurveTo(-r * .05, -r * .85, r * .15, -r); ctx.lineWidth = r * .1; ctx.stroke(); ctx.lineWidth = Math.max(2.5, r * .07);
+  ctx.fillStyle = "#54B86A"; ctx.beginPath(); ctx.moveTo(r * .05, -r * .7); ctx.quadraticCurveTo(r * .3, -r * 1.1, r * .75, -r * .8); ctx.quadraticCurveTo(r * .5, -r * .45, r * .05, -r * .7); ctx.fill(); ctx.stroke();
+  [4, 3, 2, 1].forEach((n, j) => { for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * q * 1.75, b = -r * .42 + j * q * 1.5; ctx.fillStyle = "#8E4DBB"; ctx.beginPath(); ctx.arc(a, b, q, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.arc(a - q * .3, b - q * .3, q * .25, 0, 6.283); ctx.fill(); } });
+  ctx.restore();
+}
+function mosquito(x, y, r, t){
+  ctx.save(); ctx.translate(x, y); ctx.scale(r / 34, r / 34); ctx.lineWidth = 4; ctx.strokeStyle = C.ink; ctx.lineJoin = ctx.lineCap = "round"; const al = Math.sin(t / 25) * .25;
+  for (const g of [-.35 + al, .35 - al]) { ctx.save(); ctx.translate(4, -8); ctx.rotate(g); ctx.fillStyle = "rgba(240,250,255,.92)"; ctx.beginPath(); ctx.ellipse(0, -20, 11, 21, 0, 0, 6.283); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  ctx.fillStyle = "#7A5AA8"; ctx.beginPath(); ctx.ellipse(24, 6, 25, 10, .25, 0, 6.283); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(20, -2); ctx.lineTo(18, 14); ctx.moveTo(32, 0); ctx.lineTo(30, 18); ctx.moveTo(-2, 16); ctx.lineTo(-8, 32); ctx.moveTo(8, 16); ctx.lineTo(8, 34); ctx.moveTo(18, 16); ctx.lineTo(26, 32); ctx.stroke();
+  ctx.strokeStyle = C.frame; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-22, 6); ctx.lineTo(-46, 20); ctx.stroke(); ctx.strokeStyle = C.ink; ctx.lineWidth = 4;
+  ctx.fillStyle = "#8D6BC0"; ctx.beginPath(); ctx.arc(-8, 0, 18, 0, 6.283); ctx.fill(); ctx.stroke();
+  for (const ex of [-15, 0]) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ex, -5, 7, 0, 6.283); ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(ex - 1, -3, 3, 0, 6.283); ctx.fill(); }
+  ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-23, -15); ctx.lineTo(-11, -10); ctx.moveTo(6, -16); ctx.lineTo(-4, -10); ctx.stroke(); ctx.restore();
+}
+function estrella(x, y, r, ang, color, alfa){''')
+# juego 2: dibujos nuevos
+R('repasá el dibujo navideño','repasá el dibujo de Año Nuevo'); R('FORMAS: [[3, 5], [0, 2], [1, 4]]','FORMAS: [[0, 1, 2], [3, 4, 5], [6, 7]]')
+corte('const NOMBRES_FORMA = [','\n','const NOMBRES_FORMA = ["la montaña", "la copa", "la estrella", "el cohete", "el sol", "la botella", "las uvas", "el 2027"];')
+corte('function lineas(n){','function muestras(','''function lineas(n){            // dibujos de Año Nuevo, en unidades -1..1 con y hacia arriba
+  if (n === 0) return [[[-1, -.6], [-.45, .45], [-.15, -.02], [.3, .85], [1, -.6], [-1, -.6]]];
+  if (n === 1) { const p = [[-.5, .9], [.5, .9]]; for (let k = 1; k <= 24; k++) { const a = Math.PI * k / 24; p.push([.5 * Math.cos(a), .9 - .9 * Math.sin(a)]); } return [p, [[0, 0], [0, -.8]], [[-.4, -.8], [.4, -.8]]]; }
+  if (n === 2) { const p = []; for (let k = 0; k < 11; k++) { const a = (90 + 36 * k) * Math.PI / 180, r = k % 2 ? .42 : 1; p.push([r * Math.cos(a), r * Math.sin(a)]); } return [p]; }
+  if (n === 3) return [[[0, 1], [.16, .82], [.27, .5], [.27, -.3], [.6, -.72], [.2, -.58], [-.2, -.58], [-.6, -.72], [-.27, -.3], [-.27, .5], [-.16, .82], [0, 1]], circulo(0, .28, .13, 28), [[-.14, -.66], [0, -1], [.14, -.66]]];
+  if (n === 4) { const r = [circulo(0, 0, .45)]; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; r.push([[.64 * Math.cos(a), .64 * Math.sin(a)], [.95 * Math.cos(a), .95 * Math.sin(a)]]); } return r; }
+  if (n === 5) return [[[-.13, 1], [.13, 1], [.13, .52], [.33, .28], [.33, -.98], [-.33, -.98], [-.33, .28], [-.13, .52], [-.13, 1]], [[-.33, .02], [.33, .02]], [[-.33, -.55], [.33, -.55]]];
+  if (n === 6) { const r = []; [4, 3, 2, 1].forEach((c, j) => { for (let i = 0; i < c; i++) r.push(circulo((i - (c - 1) / 2) * .4, .35 - j * .37, .19, 26)); }); r.push([[0, .54], [.02, .8], [.14, 1]]); return r; }
+  const dos = [[-.17, .24], [-.12, .37], [0, .43], [.12, .37], [.17, .22], [.12, .04], [-.18, -.42], [.19, -.42]], cero = circulo(0, 0, 1, 40).map(([x, y]) => [x * .18, y * .43]), siete = [[-.18, .42], [.19, .42], [-.05, -.43]];
+  return [dos, cero, dos, siete].map((l, i) => l.map(([x, y]) => [x * 1.12 + (i - 1.5) * .53, y * 1.35]));
+}
+''')
+R('Juegos de Xmas Party para la web: Atrapá estrellas y Repasá la línea','Juegos de Año Nuevo 2027 para la web: Atrapá los deseos y Repasá la línea'); R('title: "Juegos de Xmas Party"','title: "Juegos de Año Nuevo 2027"'); R('con mi mano! 🎄 ¿Me ganás?','con mi mano! 🎆 ¿Me ganás?'); R('`xmas-web-record-','`n27-record-')
+s=s.replace('<p class="legal">','<p class="legal"><a href="./#sala" style="color:var(--gold);font-weight:800">← Volver a la sala</a><br>',1).replace('.legal{','.menu h1,.menu .sub{text-shadow:0 3px 0 var(--ink)}.legal{background:rgba(21,24,74,.8);border-radius:16px;padding:12px 18px;',1)
+open(X+'2027/juegos.html','w',encoding='utf-8').write(s); print([w for w in('Xmas','navide','🎄','nieve','Navidad') if w in s])
