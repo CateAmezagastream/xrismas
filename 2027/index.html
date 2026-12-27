@@ -893,11 +893,11 @@ async function loadPlayers(){
   if (lpBusy) { lpOtra = true; return; }
   lpBusy = true; const yo = myId();
   try {
-    const { data, error } = await sb.from("avatares").select("id").order("creado").abortSignal(corte(15000));
+    const { data, error } = await sb.from("avatares27").select("id").order("creado").abortSignal(corte(15000));
     if (error || !data) return;
     const faltan = data.map(r => r.id).filter(id => !avCache.has(id));
     for (let k = 0; k < faltan.length; k += 4) {
-      const r = await sb.from("avatares").select("id,datos").in("id", faltan.slice(k, k + 4)).abortSignal(corte(25000));
+      const r = await sb.from("avatares27").select("id,datos").in("id", faltan.slice(k, k + 4)).abortSignal(corte(25000));
       if (r.error || !r.data) break;
       r.data.forEach(x => avCache.set(x.id, { ...(x.datos || {}), id: x.id }));
     }
@@ -911,19 +911,19 @@ async function loadState(){
   if (!sb || lsBusy) return;
   lsBusy = true;
   try {
-    const { data, error } = await sb.from("partida").select("estado").eq("id", 1).abortSignal(corte(15000)).maybeSingle();
+    const { data, error } = await sb.from("partida27").select("estado").eq("id", 1).abortSignal(corte(15000)).maybeSingle();
     if (!error && data) { const prev = state; state = data.estado || { started: false }; onState(prev); }
   } catch (e) {}
   finally { lsBusy = false; }
 }
 async function saveState(s){
-  const { error } = await sb.from("partida").update({ estado: s, actualizado: new Date().toISOString() }).eq("id", 1);
+  const { error } = await sb.from("partida27").update({ estado: s, actualizado: new Date().toISOString() }).eq("id", 1);
   if (error) throw error;
 }
 if (sb) {
   sb.channel("n27")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "avatares" }, () => loadPlayers())
-    .on("postgres_changes", { event: "*", schema: "public", table: "partida" }, p => { if (p.new && p.new.estado) { const prev = state; state = p.new.estado; onState(prev); } })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "avatares27" }, () => loadPlayers())
+    .on("postgres_changes", { event: "*", schema: "public", table: "partida27" }, p => { if (p.new && p.new.estado) { const prev = state; state = p.new.estado; onState(prev); } })
     .subscribe();
   setInterval(() => { if (!document.hidden) loadState(); }, 5000 + Math.random() * 2000);
   setInterval(() => { if (!document.hidden) loadPlayers(); }, 12000 + Math.random() * 5000);
@@ -944,7 +944,7 @@ $("done").addEventListener("click", async () => {
   $("done").disabled = true; $("msg").textContent = "Guardando…";
   try {
     const token = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
-    const { data, error } = await sb.from("avatares").insert({ creado: av.creado, datos: av, token }).select("id").abortSignal(corte(30000)).single();
+    const { data, error } = await sb.from("avatares27").insert({ creado: av.creado, datos: av, token }).select("id").abortSignal(corte(30000)).single();
     if (error) throw error;
     ls.set("n27-yo", data.id); ls.set("n27-token", token);
     const f = $("fig"); f.classList.remove("party"); void f.offsetWidth; f.classList.add("party"); confetti(90);
@@ -992,7 +992,7 @@ $("roll").addEventListener("click", async () => {
   const die = $("die"); die.classList.add("rolling");
   const tick = setInterval(() => { setDie(die, 1 + Math.floor(Math.random() * 6)); }, 90);
   try {
-    const [res] = await Promise.all([sb.rpc("tirar", { p_jugador: myId(), p_token: ls.get("n27-token") }), new Promise(r => setTimeout(r, 800))]);
+    const [res] = await Promise.all([sb.rpc("tirar27", { p_jugador: myId(), p_token: ls.get("n27-token") }), new Promise(r => setTimeout(r, 800))]);
     if (res.error) throw res.error;
     const s = res.data, m = s.last, d = m.d, kind = m.kind, to = m.to, text = moveText(m);
     clearInterval(tick); die.classList.remove("rolling"); setDie(die, d); die.classList.add("landed"); setTimeout(() => die.classList.remove("landed"), 600);
@@ -1041,26 +1041,26 @@ let adminKey = ls.get("n27-admin") || "";
 function paintAdmin(){ $("adminLogin").hidden = !!adminKey; $("adminTools").hidden = !adminKey; renderLobby(); }
 $("adminOk").onclick = async () => {
   const k = $("adminKey").value.trim(); if (!k) return;
-  const { error } = await sb.rpc("borrar_jugador", { p_admin: k, p_id: "00000000-0000-0000-0000-000000000000" });
+  const { error } = await sb.rpc("borrar_jugador27", { p_admin: k, p_id: "00000000-0000-0000-0000-000000000000" });
   if (error) { $("adminMsg").textContent = "Esa no es la clave de organizadora."; return; }
   adminKey = k; ls.set("n27-admin", k); $("adminMsg").textContent = ""; paintAdmin();
 };
 $("adminOut").onclick = () => { adminKey = ""; ls.set("n27-admin", ""); paintAdmin(); };
 $("vaciar").onclick = () => { $("vaciar2").hidden = false; };
 $("vaciar2").onclick = async () => {
-  const { error } = await sb.rpc("vaciar_sala", { p_admin: adminKey });
+  const { error } = await sb.rpc("vaciar_sala27", { p_admin: adminKey });
   $("vaciar2").hidden = true; $("adminMsg").textContent = error ? "No se pudo vaciar." : "Sala vacía.";
   players = []; seen.clear(); await loadPlayers(); await loadState(); renderLobby();
 };
 async function borrar(id){
-  const { error } = await sb.rpc("borrar_jugador", { p_admin: adminKey, p_id: id });
+  const { error } = await sb.rpc("borrar_jugador27", { p_admin: adminKey, p_id: id });
   if (error) { $("adminMsg").textContent = "No se pudo sacar a ese jugador."; return; }
   players = players.filter(p => p.id !== id); renderLobby(); loadState();
 }
 $("start").addEventListener("click", async () => {
   if (!adminKey) { $("adminMsg").textContent = "Para empezar, ingresá la clave de organizadora."; $("adminKey").focus(); return; }
   $("start").disabled = true;
-  const { data, error } = await sb.rpc("empezar", { p_admin: adminKey });
+  const { data, error } = await sb.rpc("empezar27", { p_admin: adminKey });
   if (error) { $("adminMsg").textContent = "No se pudo empezar. Revisá la clave de organizadora."; $("start").disabled = false; return; }
   const prev = state; state = data; onState(prev); location.hash = "#tablero"; confetti(120);
 });
@@ -1261,7 +1261,7 @@ route(); paintAdmin(); loadPlayers(); loadState();
 })();
 
 /* ---------- Auto-actualización: si hay versión nueva publicada, recarga sola ---------- */
-const BUILD = "n20261228-0005";
+const BUILD = "n20261228-0006";
 setInterval(async () => { try { const t = await (await fetch(location.pathname + "?ck=" + Date.now(), { cache: "no-store" })).text();
   const m = t.match(/const BUILD = "([^"]+)"/); if (m && m[1] !== BUILD && !document.hidden) location.reload(); } catch (e) {} }, 45000);
 
