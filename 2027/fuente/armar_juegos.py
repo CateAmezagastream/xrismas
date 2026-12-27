@@ -69,4 +69,33 @@ corte('function lineas(n){','function muestras(','''function lineas(n){         
 ''')
 R('Juegos de Xmas Party para la web: Atrapá estrellas y Repasá la línea','Juegos de Año Nuevo 2027 para la web: Atrapá los deseos y Repasá la línea'); R('title: "Juegos de Xmas Party"','title: "Juegos de Año Nuevo 2027"'); R('con mi mano! 🎄 ¿Me ganás?','con mi mano! 🎆 ¿Me ganás?'); R('`xmas-web-record-','`n27-record-')
 s=s.replace('<p class="legal">','<p class="legal"><a href="./#sala" style="color:var(--gold);font-weight:800">← Volver a la sala</a><br>',1).replace('.legal{','.menu h1,.menu .sub{text-shadow:0 3px 0 var(--ink)}.legal{background:rgba(21,24,74,.8);border-radius:16px;padding:12px 18px;',1)
+# modo torneo (lo maneja torneo.js desde la pantalla de equipos)
+R('formas[Math.floor(Math.random() * formas.length)];','turno && turno.forma != null ? turno.forma : formas[Math.floor(Math.random() * formas.length)];')
+R('[C.gold, REP.GROSOR * p.k]','[turno?.color || C.gold, REP.GROSOR * p.k]')
+R('function terminar(p, det){\n  p.fase = "fin";','function terminar(p, det){\n  p.fase = "fin";\n  if (turno) { finTurno(p, det); return; }')
+R('function salir(){\n','function salir(){\n  if (EN_TORNEO) { cancelAnimationFrame(raf); partida = null; $("fin").hidden = true; cerrarTurno(null); return; }\n')
+R('/* ================= flujo ================= */','''/* ================= torneo por equipos ================= */
+let turno = null, avisar = null, solo = 0;
+const EN_TORNEO = new URLSearchParams(location.search).has("torneo");
+if (EN_TORNEO) {
+  $("menu").hidden = true; $("juego").hidden = false;
+  document.querySelectorAll("#otra,#volver,#compartir").forEach(b => b.hidden = true);
+  const b = document.createElement("button"); b.type = "button"; b.className = "play"; b.id = "seguir"; b.style.gridColumn = "1/-1"; b.textContent = "Seguir →"; b.onclick = () => cerrarTurno(partida?.ultimoPts ?? 0);
+  $("otra").parentNode.append(b);
+  window.torneoPreparar = async () => {
+    ent.modo = "puntero";
+    if (await prenderCamara()) { try { await prepararManos(); ent.modo = "mano"; } catch (e) {} }
+    return ent.modo;
+  };
+  window.torneoTurno = o => new Promise(ok => { turno = o; avisar = ok; juegoAct = o.juego; dificultad[o.juego] = o.d; medir(); nuevaPartida(); partida.titulo = o.jugador + " · " + partida.titulo.replace(/^\\S+ /, ""); });
+}
+function cerrarTurno(pts){ clearTimeout(solo); const f = avisar; avisar = null; $("fin").hidden = true; if (f) f(pts); }
+function finTurno(p, det){
+  $("finTit").textContent = turno.jugador + " · " + turno.equipo; $("finPts").textContent = p.pts; $("finPts").classList.toggle("neg", p.pts < 0); $("finNuevo").hidden = true;
+  const dl = $("finDet"); dl.replaceChildren();
+  det.forEach(([a, b]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = a; dd.textContent = b; dl.append(dt, dd); });
+  p.ultimoPts = p.pts; $("fin").hidden = false; clearTimeout(solo); solo = setTimeout(() => cerrarTurno(p.pts), 9000);
+}
+
+/* ================= flujo ================= */''')
 open(X+'2027/juegos.html','w',encoding='utf-8').write(s); print([w for w in('Xmas','navide','🎄','nieve','Navidad') if w in s])

@@ -484,7 +484,7 @@ function muestras(ls, paso){
   return out;
 }
 function nuevaRepasa(d){
-  const formas = REP.FORMAS[d], forma = formas[Math.floor(Math.random() * formas.length)];
+  const formas = REP.FORMAS[d], forma = turno && turno.forma != null ? turno.forma : formas[Math.floor(Math.random() * formas.length)];
   const [SEG, CUENTA, PERFECTO, FUERA] = REP.DIF[d];
   const p = { juego: "repasa", titulo: "✏️ Repasá " + NOMBRES_FORMA[forma], fase: "espera", pts: 0, trazos: [], pintados: [], salidas: 0, segFuera: 0, fuera: false, tocoLinea: false };
   p.alMedir = () => {                                       // todo en px de pantalla, escalado al tamaño del dibujo
@@ -568,11 +568,34 @@ function guia(p){
 }
 function dibujarTrazos(p){
   ctx.save(); ctx.lineJoin = ctx.lineCap = "round";
-  for (const pasada of [[C.ink, REP.GROSOR * p.k + 6], [C.gold, REP.GROSOR * p.k]]) {
+  for (const pasada of [[C.ink, REP.GROSOR * p.k + 6], [turno?.color || C.gold, REP.GROSOR * p.k]]) {
     ctx.strokeStyle = pasada[0]; ctx.lineWidth = pasada[1];
     for (const tr of p.trazos) { ctx.beginPath(); tr.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); if (tr.length === 1) ctx.lineTo(tr[0][0] + .1, tr[0][1]); ctx.stroke(); }
   }
   ctx.restore();
+}
+
+/* ================= torneo por equipos ================= */
+let turno = null, avisar = null, solo = 0;
+const EN_TORNEO = new URLSearchParams(location.search).has("torneo");
+if (EN_TORNEO) {
+  $("menu").hidden = true; $("juego").hidden = false;
+  document.querySelectorAll("#otra,#volver,#compartir").forEach(b => b.hidden = true);
+  const b = document.createElement("button"); b.type = "button"; b.className = "play"; b.id = "seguir"; b.style.gridColumn = "1/-1"; b.textContent = "Seguir →"; b.onclick = () => cerrarTurno(partida?.ultimoPts ?? 0);
+  $("otra").parentNode.append(b);
+  window.torneoPreparar = async () => {
+    ent.modo = "puntero";
+    if (await prenderCamara()) { try { await prepararManos(); ent.modo = "mano"; } catch (e) {} }
+    return ent.modo;
+  };
+  window.torneoTurno = o => new Promise(ok => { turno = o; avisar = ok; juegoAct = o.juego; dificultad[o.juego] = o.d; medir(); nuevaPartida(); partida.titulo = o.jugador + " · " + partida.titulo.replace(/^\S+ /, ""); });
+}
+function cerrarTurno(pts){ clearTimeout(solo); const f = avisar; avisar = null; $("fin").hidden = true; if (f) f(pts); }
+function finTurno(p, det){
+  $("finTit").textContent = turno.jugador + " · " + turno.equipo; $("finPts").textContent = p.pts; $("finPts").classList.toggle("neg", p.pts < 0); $("finNuevo").hidden = true;
+  const dl = $("finDet"); dl.replaceChildren();
+  det.forEach(([a, b]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = a; dd.textContent = b; dl.append(dt, dd); });
+  p.ultimoPts = p.pts; $("fin").hidden = false; clearTimeout(solo); solo = setTimeout(() => cerrarTurno(p.pts), 9000);
 }
 
 /* ================= flujo ================= */
@@ -608,6 +631,7 @@ function nuevaPartida(){
 }
 function terminar(p, det){
   p.fase = "fin";
+  if (turno) { finTurno(p, det); return; }
   const d = dificultad[p.juego], k = recordKey(p.juego, d), viejo = localStorage.getItem(k);
   const nuevo = viejo == null || p.pts > +viejo;
   if (nuevo) localStorage.setItem(k, p.pts);
@@ -621,6 +645,7 @@ function terminar(p, det){
   partida.ultimoPts = p.pts;
 }
 function salir(){
+  if (EN_TORNEO) { cancelAnimationFrame(raf); partida = null; $("fin").hidden = true; cerrarTurno(null); return; }
   cancelAnimationFrame(raf); partida = null; apagarCamara();
   $("juego").hidden = true; $("menu").hidden = false; pintarRecords();
 }

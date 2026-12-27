@@ -18,11 +18,11 @@ R('CFG.clave || "XMAS2026"','CFG.clave || "FELIZ2027"')
 corte('{ const q = new URLSearchParams(location.search).get("modo");','const ARBOL','const FAMILIA = true;   // version familia; la de adultos va aparte\n'); corte('const ARBOL','\n')
 R('(FAMILIA ? "?modo=familia" : "?modo=adultos") + ','')
 corte('    <div class="modo" role="group"','\n'); corte('document.querySelectorAll(".modo button")','const joinUrl')
-R('<a href="./">🏠 Portada</a><a href="#sala">🎄 Sala</a>','<a href="./">🏠 Portada</a><a href="#sala">🎆 Sala</a>'); R('<a href="#torneo">🏆 Torneo</a>','')
+R('<a href="./">🏠 Portada</a><a href="#sala">🎄 Sala</a>','<a href="./">🏠 Portada</a><a href="#sala">🎆 Sala</a>'); R('<a href="#torneo">🏆 Torneo</a>','<a href="#torneo">🏆 Juegos en equipos</a>')
 corte('  <button class="btn big" id="irFotos"','\n'); corte('$("irFotos").onclick','\n')
 # ---- sin Touch ni torneo
-i=s.index('<!-- ===== JUEGOS DE TOUCH'); s=s[:i]+'</body>\n</html>\n'
-R('<link rel="stylesheet" href="torneo.css?v=1">\n','')
+i=s.index('<!-- ===== JUEGOS DE TOUCH'); s=s[:i]+'<script src="torneo.js?v=1"></script>\n</body>\n</html>\n'
+R('<button class="btn main big" id="start" type="button" disabled>¡Empezar el juego!</button>','<button class="btn main big" id="start" type="button" disabled>¡Empezar el juego!</button>\n      <button class="btn" type="button" style="width:100%;margin-top:14px" onclick="location.hash=\'#torneo\'">🏆 Juegos en equipos (con la mano)</button>')
 # ---- ropa
 arr=[["60_arriba_remera_2027","Remera 2027"],["61_arriba_hawaiana_rosa","Camisa hawaiana rosa"],["62_arriba_hawaiana_mar","Camisa hawaiana azul"],["64_arriba_remera_mendoza","Remera Mendoza"],["63_arriba_remera_fuegos","Remera de fuegos"],["65_arriba_lino_blanco","Camisa de lino"],["66_arriba_musculosa_uvas","Musculosa de uvas"],["67_arriba_musculosa_verano","Musculosa sol"],["68_arriba_musculosa_flores","Musculosa de flores"],["69_arriba_malla_rayas","Malla a rayas"],["6a_arriba_top_celeste","Top a rayas"],["1e_arriba_top_brillos","Top de brillos"],["1d_arriba_traje_moño","Traje con moño"],["10_arriba_remera_rayas","Remera a rayas"],["1l_arriba_camiseta_argentina","Camiseta Argentina"],["1m_arriba_camiseta_boca","Camiseta de Boca"],["1n_arriba_camiseta_river","Camiseta de River"],["1o_arriba_camiseta_barca","Camiseta del Barça"],["1p_arriba_camiseta_madrid","Camiseta del Madrid"],["1q_arriba_musculosa_lakers","Musculosa amarilla 23"],["1r_arriba_musculosa_bulls","Musculosa roja 23"]]
 aba=[["70_abajo_malla_flores","Malla de flores"],["71_abajo_malla_rayas","Malla a rayas"],["72_abajo_malla_uvas","Malla de uvas"],["73_abajo_bermuda_beige","Bermuda"],["74_abajo_short_jean","Short de jean"],["75_abajo_pollera_flores","Pollera de flores"],["76_abajo_pollera_volados","Pollera con volados"],["77_abajo_pareo","Pareo"],["22_abajo_pollera_jean","Pollera de jean"],["20_abajo_jean_doblado","Jean doblado"],["2c_abajo_jean_baggy","Jean ancho"]]
@@ -147,7 +147,7 @@ R('const faltan = data.map(r => r.id).filter(id => !avCache.has(id));','const ce
 R('for (let k = 0; k < faltan.length; k += 4) {','for (let k = 0; k < faltan.length; k += cel ? 40 : 4) {')
 R('.select("id,datos").in("id", faltan.slice(k, k + 4))','.select(cel ? "id,nombre:datos->>nombre" : "id,datos").in("id", faltan.slice(k, k + (cel ? 40 : 4)))')
 R('{ ...(x.datos || {}), id: x.id }','cel ? { nombre: x.nombre, id: x.id, corto: true } : { ...(x.datos || {}), id: x.id }')
-R('window.addEventListener("hashchange", route);','window.addEventListener("hashchange", route); window.addEventListener("hashchange", () => { if (view === "sala" || view === "tablero") loadPlayers(); });')
+R('window.addEventListener("hashchange", route);','window.addEventListener("hashchange", route); window.addEventListener("hashchange", () => { if (view === "sala" || view === "tablero" || view === "torneo") loadPlayers(); });')
 # ---- estilos
 i=s.index('h1.cartel .nieveTop{'); j=s.index('@keyframes cartel{'); s=s[:i]+'h1.cartel::after{content:none}\n'+s[j:]
 s=re.sub(r'@keyframes nieveTop\{[^\n]*\n','',s); s=s.replace('url("cartel.webp")','url("img/cartel271.webp")').replace('aspect-ratio:900/281','aspect-ratio:798/253')
